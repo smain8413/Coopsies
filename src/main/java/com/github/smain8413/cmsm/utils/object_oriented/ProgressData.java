@@ -19,13 +19,44 @@ import java.util.zip.GZIPInputStream;
 
 public class ProgressData {
     public MinecraftServer server;
-    public boolean dragonAlive;
+//    public boolean dragonAlive;
+    private ProgressDataHelper.ProgressionLevel progressionLevel;
+    public final ProgressDataHelper.ProgressionLevel winCondition = ProgressDataHelper.ProgressionLevel.END_PORTAL;
     public int playersFinished;
     public int playersToFinish;
     public int voteFinishEarly;
     public float finishEarlyPercentage; // 0.00f-1.00f
     // player permissions pertain to voting as well as config
     protected Map<ServerPlayerEntity, ProgressDataHelper.ResetPermissions> playerPermissionsMap = new HashMap<>();
+
+    public ProgressDataHelper.ProgressionLevel getProgressionLevel() {
+        return progressionLevel;
+    }
+
+    public void setProgressionLevel(ProgressDataHelper.ProgressionLevel progressionLevel) {
+        this.progressionLevel = progressionLevel;
+//        server.save(true, true,true);
+        if (progressionLevel.compareTo(winCondition) >= 0 && playersToFinish <= 0) { /// Works in singleplayer but not multiplayer
+            finish();
+        }
+    }
+
+    public void addPlayerFinish(ServerPlayerEntity player) {
+        playersFinished++;
+        if (playersFinished >= playersToFinish) {
+            finish();
+            return;
+        }
+        player.closeCurrentScreen();
+//        player.openHandledScreen();
+    }
+
+    public void addVoteToFinish(ServerPlayerEntity player) {
+        voteFinishEarly++;
+        if ((float)playersToFinish / (float)voteFinishEarly >= finishEarlyPercentage) {
+            finish();
+        }
+    }
 
     public Map<ServerPlayerEntity, ProgressDataHelper.ResetPermissions> getPlayerPermissionsMap() {
         return playerPermissionsMap;
@@ -45,16 +76,9 @@ public class ProgressData {
 
     // reset progress data on run completion
     public void reset() {
-        dragonAlive = true;
+        progressionLevel = ProgressDataHelper.ProgressionLevel.SPAWN;
         playersFinished = 0;
         voteFinishEarly = 0;
-    }
-
-    public void addVoteToFinish(ServerPlayerEntity player) {
-        voteFinishEarly++;
-        if ((float)playersToFinish / (float)voteFinishEarly >= finishEarlyPercentage) {
-            finish();
-        }
     }
 
     public void finish() {
@@ -86,7 +110,7 @@ public class ProgressData {
         CompoundTag fileTag = new CompoundTag();
         CompoundTag tag = new CompoundTag();
         // current world
-        tag.put("dragon_alive", ByteTag.of(dragonAlive));
+        tag.put("progression_level", IntTag.of(progressionLevel.ordinal()));
         tag.put("players_finished", IntTag.of(playersFinished));
         // config
         tag.put("players_to_finish", IntTag.of(playersToFinish));
@@ -103,7 +127,7 @@ public class ProgressData {
 
     protected void setFromSaveDataNBT(CompoundTag nbt) {
         CompoundTag pData = nbt.getCompound("progress_data");
-        dragonAlive = pData.getBoolean("dragon_alive");
+        progressionLevel = ProgressDataHelper.ProgressionLevel.values()[pData.getInt("progression_level")];
         playersFinished = pData.getInt("players_finished");
         playersToFinish = pData.getInt("players_to_finish");
         finishEarlyPercentage = pData.getFloat("finish_early_percentage");
@@ -150,6 +174,16 @@ public class ProgressData {
             ADMIN,
             OWNER
         }
+        public enum ProgressionLevel { // Event has happened
+            SPAWN,
+            NETHER,
+            BASTION,
+            FORTRESS,
+            END,
+            DRAGON,
+            END_PORTAL,
+            WITHER,
+        }
 
         public static ServerPlayerEntity getPlayerFromUUID(String uuid) {
             return Cmsm.SERVER.getPlayerManager().getPlayer(UUID.fromString(uuid));
@@ -157,3 +191,4 @@ public class ProgressData {
 
     }
 }
+

@@ -13,6 +13,7 @@
     "server.mixins.PlayerManagerMixin",
     "server.mixins.ServerMixin",
     "server.mixins.ServerWorldMixin",
+    "server.mixins.condition.EndPortalMixin",
     "server.mixins.condition.LivingEntityMixin",
     "server.mixins.debug.ServerPlayerEntityMixin",
     "server.mixins.set_seed.with_seed.BiomeSourceMixin",

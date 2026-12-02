@@ -4,10 +4,12 @@ package com.github.smain8413.cmsm.mixin.server.mixins.debug;
 import com.github.smain8413.cmsm.Cmsm;
 import com.github.smain8413.cmsm.reset.WorldReset;
 import com.github.smain8413.cmsm.screen.FinishScreen;
+import com.github.smain8413.cmsm.screen.handler.FinishScreenHandler;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.screen.ScreenHandler;
+import net.minecraft.screen.ScreenHandlerContext;
 import net.minecraft.screen.ScreenHandlerListener;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -36,10 +38,13 @@ public abstract class ServerPlayerEntityMixin extends PlayerEntity implements Sc
 
     @Inject(method = "startRiding", at = @At("HEAD"), cancellable = true)
     public void startRiding(Entity entity, boolean force, CallbackInfoReturnable<Boolean> cir){
+
         if (!Cmsm.debug) return;
         LOGGER.info("resetting world");
-        openHandledScreen();
+        openHandledScreen(new FinishScreenHandler(null, 0, ScreenHandlerContext.create(world, new BlockPos(getPos()))));
+        //openHandledScreen();
 //        WorldReset.Reset(server);
+
         cir.cancel();
     }
 

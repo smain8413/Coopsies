@@ -9,6 +9,7 @@
   "license": "",
   "icon": "assets/cmsm/icon.png",
   "environment": "*",
+  "accessWidener": "cmsm.classtweaker",
   "entrypoints": {
     "client": [
       "com.github.smain8413.cmsm.client.CmsmClient"

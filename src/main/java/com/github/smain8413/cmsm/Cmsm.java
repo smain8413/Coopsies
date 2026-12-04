@@ -2,7 +2,9 @@ package com.github.smain8413.cmsm;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayNetworkHandler;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import net.minecraft.client.options.KeyBinding;
@@ -24,6 +26,9 @@ public class Cmsm implements ModInitializer {
     public void onInitialize() {
         launchArgs = FabricLoader.getInstance().getLaunchArguments(true);
         System.out.println(Arrays.toString(launchArgs));
+//        new CustomPayloadC2SPacket()
+
+
 
     }
 }

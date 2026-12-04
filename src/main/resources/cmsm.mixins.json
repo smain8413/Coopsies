@@ -12,6 +12,7 @@
     "server.accessors.debug.ThreadedAnvilChunkStorageAccessor",
     "server.mixins.PlayerManagerMixin",
     "server.mixins.ServerMixin",
+    "server.mixins.ServerPlayNetworkHandlerMixin",
     "server.mixins.ServerWorldMixin",
     "server.mixins.condition.EndPortalMixin",
     "server.mixins.condition.LivingEntityMixin",
@@ -22,6 +23,8 @@
     "server.mixins.set_seed.with_seed.VanillaLayeredBiomeSourceMixin"
   ],
   "client": [
+    "client.ui.mixins.CreditsScreenMixin",
+    "client.ui.mixins.WorldScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1

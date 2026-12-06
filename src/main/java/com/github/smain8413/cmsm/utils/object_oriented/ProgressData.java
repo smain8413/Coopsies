@@ -5,6 +5,7 @@ import com.github.smain8413.cmsm.reset.WorldReset;
 import net.minecraft.nbt.*;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.util.Util;
 import net.minecraft.util.WorldSavePath;
 
 import java.io.DataInputStream;
@@ -150,15 +151,34 @@ public class ProgressData {
     public static Path getProgressDataPath(MinecraftServer server) {
 //        System.out.println("hi");
         String rootPath = server.getSavePath(WorldSavePath.ROOT).toString();
-        // Util.getOperatingSystem().equals(Util.OperatingSystem.WINDOWS) ?
-        rootPath = rootPath.substring(0,  rootPath.lastIndexOf("/"));
+
+        switch (Util.getOperatingSystem()) {
+            case OSX:
+                rootPath = rootPath.substring(0, rootPath.lastIndexOf("/"));
+                break;
+            case WINDOWS:
+                rootPath = rootPath.substring(0, rootPath.lastIndexOf("\\"));
+                break;
+            default:
+                throw new RuntimeException("unsupported os");
+        }
+
         Path path = Paths.get(rootPath);
         return path.resolve(Cmsm.MODID).resolve(Cmsm.MODID + ".dat");
     }
 
     private void createSavePath() {
         String rootPath = server.getSavePath(WorldSavePath.ROOT).toString();
-        rootPath = rootPath.substring(0, rootPath.lastIndexOf("/"));
+        switch (Util.getOperatingSystem()) {
+            case OSX:
+                rootPath = rootPath.substring(0, rootPath.lastIndexOf("/"));
+                break;
+            case WINDOWS:
+                rootPath = rootPath.substring(0, rootPath.lastIndexOf("\\"));
+                break;
+            default:
+                throw new RuntimeException("unsupported os");
+        }
         Path path = Paths.get(rootPath);
         try {
             Files.createDirectory(path.resolve(Cmsm.MODID));

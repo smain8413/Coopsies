@@ -28,6 +28,7 @@ public class LavaLakeCreator {
         System.out.println(pos);
         System.out.println(chunk);
         for (i = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ()); i >= 0 ; --i) {
+            assert chunk != null;
             BlockState state = chunk.getBlockState(new BlockPos(pos.getX(), i, pos.getZ()));
             if (state.getMaterial().blocksMovement() && !(state.getBlock() instanceof LeavesBlock) && state.getMaterial() != Material.WOOD) break;
         }

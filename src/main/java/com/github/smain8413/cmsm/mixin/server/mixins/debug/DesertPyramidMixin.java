@@ -3,6 +3,7 @@ package com.github.smain8413.cmsm.mixin.server.mixins.debug;
 
 import com.github.smain8413.cmsm.Cmsm;
 import com.github.smain8413.cmsm.worldgen.LavaLakeCreator;
+import com.github.smain8413.cmsm.worldgen.LavaLakePositioner;
 import net.minecraft.structure.*;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
@@ -23,12 +24,13 @@ public abstract class DesertPyramidMixin extends StructurePieceWithDimensions {
         super(type, random, x, y, z, width, height, depth);
     }
 
-    @Inject(method = "generate", at = @At("TAIL"))
+    @Inject(method = "generate", at = @At("RETURN"))
     protected void onGenerate(ServerWorldAccess serverWorldAccess, StructureAccessor structureAccessor, ChunkGenerator chunkGenerator, Random random, BlockBox boundingBox, ChunkPos chunkPos, BlockPos blockPos, CallbackInfoReturnable<Boolean> cir) {
         if (Math.abs(blockPos.getX()) < 500 && Math.abs(blockPos.getZ()) < 500) {
 //            structureAccessor.addStructureReference();
             if (Cmsm.debug) {
-                BlockPos pos = new LavaLakeCreator().create(blockPos, serverWorldAccess, 40, 64, structureAccessor, chunkGenerator, boundingBox);
+//                BlockPos pos = new LavaLakeCreator().create(blockPos, serverWorldAccess, 40, 64, structureAccessor, chunkGenerator, boundingBox);
+                new LavaLakePositioner(blockPos, serverWorldAccess, 40, chunkGenerator, structureAccessor).generate();
             }
         }
     }

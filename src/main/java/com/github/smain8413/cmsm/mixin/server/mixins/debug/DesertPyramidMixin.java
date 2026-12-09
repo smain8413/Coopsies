@@ -8,6 +8,7 @@ import net.minecraft.structure.*;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.world.Heightmap;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.gen.StructureAccessor;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
@@ -30,6 +31,10 @@ public abstract class DesertPyramidMixin extends StructurePieceWithDimensions {
 //            structureAccessor.addStructureReference();
             if (Cmsm.debug) {
 //                BlockPos pos = new LavaLakeCreator().create(blockPos, serverWorldAccess, 40, 64, structureAccessor, chunkGenerator, boundingBox);
+
+                System.out.println("Block: " + serverWorldAccess.getBlockState(
+                        new BlockPos(blockPos.getX(), 64, blockPos.getZ())
+                ));
                 new LavaLakePositioner(blockPos, serverWorldAccess, 40, chunkGenerator, structureAccessor).generate();
             }
         }

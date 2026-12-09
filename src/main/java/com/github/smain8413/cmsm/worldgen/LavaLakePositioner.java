@@ -1,11 +1,16 @@
 package com.github.smain8413.cmsm.worldgen;
 
+import com.github.smain8413.cmsm.Cmsm;
+import com.github.smain8413.cmsm.utils.interfaces.ServerWorldExtras;
+import com.github.smain8413.cmsm.utils.object_oriented.QueuedAction;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.Material;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3i;
+import net.minecraft.world.BlockView;
+import net.minecraft.world.ChunkRegion;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.chunk.Chunk;
@@ -17,6 +22,7 @@ import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.SingleStateFeatureConfig;
 
 import java.util.List;
+import java.util.logging.Logger;
 
 public class LavaLakePositioner {
 
@@ -42,13 +48,22 @@ public class LavaLakePositioner {
 
     public void generate() {
         BlockPos centerPos = getValidPosition();
+        if (centerPos == null) {
+            Cmsm.LOGGER.fatal("Lava lake couldn't be generated");
+            return;
+        }
+        chunkGenerator.generateFeatures((ChunkRegion) world, structureAccessor);
         Feature.LAKE.generate(world, structureAccessor, chunkGenerator, random, centerPos, new SingleStateFeatureConfig(Blocks.LAVA.getDefaultState()));
+
     }
 
     private BlockPos getValidPosition() {
         BlockPos pos = getRandomPosition();
+        if (pos == null || pos.getY() <= 0) return null;
+        System.out.println(pos.getY() + " (~59)");
         BlockState topBlock = getBlockStateofTopBlock(pos);
-        System.out.println(topBlock.getBlock());
+        if (topBlock.getBlock().equals(Blocks.AIR)) return null;
+//        System.out.println(topBlock.getBlock());
         BlockPos.Mutable checkPos = pos.mutableCopy();
         int directionIteration = 0;
         while (!topBlock.getMaterial().isSolid()) {
@@ -71,29 +86,72 @@ public class LavaLakePositioner {
         int offsetZ = (int)((random.nextInt(2) == 1 ? -1 : 1) * Math.sqrt(Math.pow(distance, 2) - Math.pow(offsetX, 2)));
         BlockPos randomPosOut = centerPos.add(offsetX + Math.copySign(structureRadius, offsetX), -centerPos.getY(), offsetZ + Math.copySign(structureRadius, offsetZ));
         int yPos = getValidYPos(randomPosOut);
+        if (yPos <= 0) return null;
         return randomPosOut.add(0, yPos, 0);
     }
 
     private int getValidYPos(BlockPos pos) {
-        Chunk chunk = world.getChunk(pos.getX() >> 4, pos.getZ() >> 4, ChunkStatus.STRUCTURE_REFERENCES, true);
-        int topY = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ());
-        if (topY == 0) {
-            for(topY = world.getDimensionHeight(); topY >= 0; --topY) {
-                BlockState state = world.getBlockState(new BlockPos(pos.getX(), topY, pos.getZ()));
-                if (state.getMaterial().blocksMovement() && !(state.getBlock() instanceof LeavesBlock) && state.getMaterial() != Material.WOOD) {
-                    break;
-                }
-                state = chunk.getBlockState(pos);
-                if (state.getMaterial().blocksMovement() && !(state.getBlock() instanceof LeavesBlock) && state.getMaterial() != Material.WOOD) {
-                    break;
+        int topY = 0;
+        try {
+            Chunk chunk = world.getChunk(pos.getX() >> 4, pos.getZ() >> 4, ChunkStatus.STRUCTURE_REFERENCES, true);
+            topY = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ());
+            if (topY == 0) {
+                for (topY = world.getDimensionHeight(); topY >= 0; --topY) {
+                    BlockState state = world.getBlockState(new BlockPos(pos.getX(), topY, pos.getZ()));
+                    if (state.getMaterial().blocksMovement() && !(state.getBlock() instanceof LeavesBlock) && state.getMaterial() != Material.WOOD) {
+                        break;
+                    }
+//                state = chunk.getBlockState(pos);
+//                if (state.getMaterial().blocksMovement() && !(state.getBlock() instanceof LeavesBlock) && state.getMaterial() != Material.WOOD) {
+//                    break;
+//                }
                 }
             }
+        } catch (Exception e) {
+            Cmsm.LOGGER.fatal("chunk not in valid loaded state");
         }
-        return topY -1;
+        if(topY != 0)
+            return topY -1;
+        BlockView column = chunkGenerator.getColumnSample(
+                pos.getX(),
+                pos.getZ()
+        );
+        for (int y = chunkGenerator.getMaxY() - 1; y >= 0; --y) {
+            BlockState state = column.getBlockState(
+                    new BlockPos(pos.getX(), y, pos.getZ())
+            );
+
+            if (state.getMaterial().blocksMovement()
+                    && !(state.getBlock() instanceof LeavesBlock)
+                    && state.getMaterial() != Material.WOOD) {
+                return y;
+            }
+        }
+
+        return 0;
     }
 
     private BlockState getBlockStateofTopBlock(BlockPos pos) {
-        BlockPos posAtTop = new BlockPos(pos.getX(), world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ()), pos.getZ());
-        return world.getBlockState(posAtTop);
+        try {
+            BlockPos posAtTop = new BlockPos(pos.getX(), world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ()), pos.getZ());
+            return world.getBlockState(posAtTop);
+        } catch (RuntimeException ignored){
+            BlockView column = chunkGenerator.getColumnSample(
+                    pos.getX(),
+                    pos.getZ()
+            );
+            for (int y = chunkGenerator.getMaxY() - 1; y >= 0; --y) {
+                BlockState state = column.getBlockState(
+                        new BlockPos(pos.getX(), y, pos.getZ())
+                );
+
+                if (state.getMaterial().blocksMovement()
+                        && !(state.getBlock() instanceof LeavesBlock)
+                        && state.getMaterial() != Material.WOOD) {
+                    return state;
+                }
+            }
+        }
+        return Blocks.GRASS_BLOCK.getDefaultState();
     }
 }

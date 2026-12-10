@@ -16,10 +16,11 @@
     "server.mixins.ServerWorldMixin",
     "server.mixins.condition.EndPortalMixin",
     "server.mixins.condition.LivingEntityMixin",
+    "server.mixins.debug.ChunkGeneratorMixin",
     "server.mixins.debug.DesertPyramidMixin",
+    "server.mixins.debug.ProtoChunkMixin",
     "server.mixins.debug.ServerPlayerEntityMixin",
     "server.mixins.set_seed.with_seed.BiomeSourceMixin",
-    "server.mixins.set_seed.with_seed.ChunkGeneratorMixin",
     "server.mixins.set_seed.with_seed.SurfaceChunkGeneratorMixin",
     "server.mixins.set_seed.with_seed.VanillaLayeredBiomeSourceMixin"
   ],

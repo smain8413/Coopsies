@@ -1,35 +1,22 @@
 package com.github.smain8413.cmsm.worldgen;
 
 import com.github.smain8413.cmsm.Cmsm;
-import com.github.smain8413.cmsm.utils.interfaces.ChunkExtras;
-import com.github.smain8413.cmsm.utils.interfaces.ChunkGeneratorExtras;
-import com.github.smain8413.cmsm.utils.interfaces.ServerWorldExtras;
-import com.github.smain8413.cmsm.utils.object_oriented.QueuedAction;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.Material;
-import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.BlockView;
-import net.minecraft.world.ChunkRegion;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.ServerWorldAccess;
-import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.gen.ChunkRandom;
-import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.StructureAccessor;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
-import net.minecraft.world.gen.feature.Feature;
-import net.minecraft.world.gen.feature.SingleStateFeatureConfig;
 
 import java.util.List;
-import java.util.Objects;
-import java.util.Set;
-import java.util.logging.Logger;
 
 public class LavaLakePositioner {
 
@@ -65,10 +52,10 @@ public class LavaLakePositioner {
 //                () -> Feature.LAKE.generate(world, structureAccessor, chunkGenerator, random, centerPos, new SingleStateFeatureConfig(Blocks.LAVA.getDefaultState())),
 //                (ChunkRegion) world, 16);
 //        new ChunkRegion((ServerWorld) world, List.of())
-        ((ChunkExtras) Objects.requireNonNull(world.getChunk(centerPos.getX() >> 4, centerPos.getZ() >> 4, ChunkStatus.EMPTY, true))).coop_speedrun_mod_f$QueueForChunkStatus(() -> {
-            System.out.println("Lake generating at: " + centerPos);
-            Feature.LAKE.generate(world, structureAccessor, chunkGenerator, random, centerPos, new SingleStateFeatureConfig(Blocks.LAVA.getDefaultState()));
-        }, ChunkStatus.STRUCTURE_STARTS, 16);
+//        ((ChunkExtras) Objects.requireNonNull(world.getChunk(centerPos.getX() >> 4, centerPos.getZ() >> 4, ChunkStatus.EMPTY, true))).coop_speedrun_mod_f$QueueForChunkStatus(() -> {
+//            System.out.println("Lake generating at: " + centerPos);
+//            Feature.LAKE.generate(world, structureAccessor, chunkGenerator, random, centerPos, new SingleStateFeatureConfig(Blocks.LAVA.getDefaultState()));
+//        }, ChunkStatus.STRUCTURE_STARTS, 16);
 
     }
 

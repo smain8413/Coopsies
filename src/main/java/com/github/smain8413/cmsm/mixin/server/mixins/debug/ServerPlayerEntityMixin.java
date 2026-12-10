@@ -5,9 +5,18 @@ import com.github.smain8413.cmsm.Cmsm;
 import com.github.smain8413.cmsm.reset.WorldReset;
 import com.github.smain8413.cmsm.screen.FinishScreen;
 import com.github.smain8413.cmsm.screen.handler.FinishScreenHandler;
+import com.google.common.collect.Multimap;
+import com.google.common.collect.MultimapBuilder;
 import com.mojang.authlib.GameProfile;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.attribute.EntityAttribute;
+import net.minecraft.entity.attribute.EntityAttributeModifier;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemConvertible;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.ScreenHandlerContext;
 import net.minecraft.screen.ScreenHandlerListener;
@@ -21,6 +30,8 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import java.util.UUID;
 
 @Mixin(ServerPlayerEntity.class)
 public abstract class ServerPlayerEntityMixin extends PlayerEntity implements ScreenHandlerListener {
@@ -41,9 +52,12 @@ public abstract class ServerPlayerEntityMixin extends PlayerEntity implements Sc
 
         if (!Cmsm.debug) return;
         LOGGER.info("resetting world");
-        openHandledScreen(new FinishScreenHandler(null, 0, ScreenHandlerContext.create(world, new BlockPos(getPos()))));
+//        openHandledScreen(new FinishScreenHandler(null, 0, ScreenHandlerContext.create(world, new BlockPos(getPos()))));
         //openHandledScreen();
 //        WorldReset.Reset(server);
+//        this.inventory.insertStack(new ItemStack(Items.DIAMOND_SWORD));
+        this.getAttributes().getCustomInstance(EntityAttributes.GENERIC_ATTACK_DAMAGE).addPersistentModifier(new EntityAttributeModifier("hi", 1000d, EntityAttributeModifier.Operation.ADDITION));
+        world.setBlockState(new BlockPos(this.getPos()), Blocks.END_PORTAL.getDefaultState());
 
         cir.cancel();
     }

@@ -32,6 +32,7 @@ public abstract class ServerPlayNetworkHandlerMixin implements ServerPlayPacketL
      */
     @Overwrite
     public void onCustomPayload(CustomPayloadC2SPacket packet) {
+        System.out.println("recieved custom payload");
         PacketByteBuf buf = new PacketByteBuf(Unpooled.buffer());
         try {
             packet.write(buf);
@@ -39,6 +40,7 @@ public abstract class ServerPlayNetworkHandlerMixin implements ServerPlayPacketL
             throw new RuntimeException(e);
         }
         if (buf.readIdentifier().equals(PlayerVoteC2SPacket.identifier)) {
+            System.out.println("type: vote");
             ProgressData progressData = ((ServerExtras) server).minecraftCoopMultiplayerSpeedrunMod$getProgressData();
             if (buf.readEnumConstant(PlayerVoteC2SPacket.VoteType.class).equals(PlayerVoteC2SPacket.VoteType.FINISH)) {
                 progressData.addVoteToFinish(this.player);

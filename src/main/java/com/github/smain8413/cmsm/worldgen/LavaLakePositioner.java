@@ -1,13 +1,17 @@
 package com.github.smain8413.cmsm.worldgen;
 
 import com.github.smain8413.cmsm.Cmsm;
+import com.github.smain8413.cmsm.utils.interfaces.ChunkExtras;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.Material;
+import net.minecraft.client.util.math.Vector4f;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.BlockView;
+import net.minecraft.world.ChunkRegion;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.chunk.Chunk;
@@ -15,12 +19,19 @@ import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.gen.ChunkRandom;
 import net.minecraft.world.gen.StructureAccessor;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
+import net.minecraft.world.gen.feature.Feature;
+import net.minecraft.world.gen.feature.SingleStateFeatureConfig;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 
 public class LavaLakePositioner {
 
     private static final List<Vec3i> DIRECTIONS = List.of(new Vec3i(1, 0, 0), new Vec3i(-1, 0, 0), new Vec3i(0, 0, 1), new Vec3i(0, 0, -1));
+    private static final Logger log = LogManager.getLogger(LavaLakePositioner.class);
     private static ChunkRandom random;
     private final BlockPos centerPos;
     private final int structureRadius;
@@ -28,6 +39,8 @@ public class LavaLakePositioner {
     private final ChunkGenerator chunkGenerator;
     private final StructureAccessor structureAccessor;
     private final ServerWorldAccess world;
+    private static int generateCalls = 0;
+    private static final int MAX_GENERATE_CALLS = 10;
 
 
     public LavaLakePositioner(BlockPos pos, ServerWorldAccess world, int structureRadius, ChunkGenerator chunkGenerator, StructureAccessor structureAccessor) {
@@ -36,12 +49,13 @@ public class LavaLakePositioner {
         this.centerPos = pos;
         this.chunkGenerator = chunkGenerator;
         this.structureAccessor = structureAccessor;
-        this.maxRadius = 128;
+        this.maxRadius = 84;
         this.world = world;
     }
 
     public void generate() {
-        BlockPos centerPos = getValidPosition();
+        if (++generateCalls > MAX_GENERATE_CALLS) return;
+        BlockPos centerPos = getValidPosition(); // not actually center pos ftr (I think)
         if (centerPos == null) {
             Cmsm.LOGGER.fatal("Lava lake couldn't be generated");
             return;
@@ -52,14 +66,26 @@ public class LavaLakePositioner {
 //                () -> Feature.LAKE.generate(world, structureAccessor, chunkGenerator, random, centerPos, new SingleStateFeatureConfig(Blocks.LAVA.getDefaultState())),
 //                (ChunkRegion) world, 16);
 //        new ChunkRegion((ServerWorld) world, List.of())
-//        ((ChunkExtras) Objects.requireNonNull(world.getChunk(centerPos.getX() >> 4, centerPos.getZ() >> 4, ChunkStatus.EMPTY, true))).coop_speedrun_mod_f$QueueForChunkStatus(() -> {
-//            System.out.println("Lake generating at: " + centerPos);
+        int chunkX = centerPos.getX() >>4;
+        int chunkZ = centerPos.getZ() >> 4;
+        log.info("gen@({},{})", centerPos.getX() >> 4, centerPos.getZ() >> 4);
+//        System.out.println("Lake generating at: " + centerPos + "?");
+        log.info("Lake generating at: {} {} {}", centerPos.getX(), centerPos.getY(), centerPos.getZ());
+        System.out.println(((ChunkRegion)world).isChunkLoaded(chunkX, chunkZ));
+//        System.out.println(world);
+        try {
+            ((ChunkExtras) ((ChunkRegion)world).getChunk(centerPos.getX() >> 4, centerPos.getZ() >> 4, ChunkStatus.EMPTY, true)).coop_speedrun_mod_f$QueueForChunkStatus(() -> {
+                boolean generated = !Feature.LAKE.generate(world, structureAccessor, chunkGenerator, random, centerPos, new SingleStateFeatureConfig(Blocks.LAVA.getDefaultState()));
+                System.out.println("Lake generated: " + generated);
+                if (!generated) generate(); // Questionable idea
+            }, ChunkStatus.STRUCTURE_STARTS, new ChunkPos(centerPos));
+        } catch (Exception e) {
 //            Feature.LAKE.generate(world, structureAccessor, chunkGenerator, random, centerPos, new SingleStateFeatureConfig(Blocks.LAVA.getDefaultState()));
-//        }, ChunkStatus.STRUCTURE_STARTS, 16);
-
+            Cmsm.LOGGER.fatal(Arrays.toString(e.getStackTrace()));
+        }
     }
 
-    private BlockPos getValidPosition() {
+    private BlockPos getValidPosition() { //  next up ensure that LakeFeature.class:80 is going to be valid (check +15, (-4)+7(find real answer), +15)
         BlockPos pos = getRandomPosition();
         if (pos == null || pos.getY() <= 0) return null;
         System.out.println(pos.getY() + " (~59)");
@@ -110,7 +136,7 @@ public class LavaLakePositioner {
                 }
             }
         } catch (Exception e) {
-            Cmsm.LOGGER.fatal("chunk not in valid loaded state");
+            Cmsm.LOGGER.fatal("chunk not in valid loaded state, {} {}", pos.getX() >> 4, pos.getZ() >> 4);
         }
         if(topY != 0)
             return topY -1;
@@ -118,14 +144,14 @@ public class LavaLakePositioner {
                 pos.getX(),
                 pos.getZ()
         );
+
         for (int y = chunkGenerator.getMaxY() - 1; y >= 0; --y) {
             BlockState state = column.getBlockState(
-                    new BlockPos(pos.getX(), y, pos.getZ())
+                    new BlockPos(pos.getX(), y, pos.getZ()) // TODO optimize
             );
 
             if (state.getMaterial().blocksMovement()
-                    && !(state.getBlock() instanceof LeavesBlock)
-                    && state.getMaterial() != Material.WOOD) {
+                    && !(state.getBlock() instanceof LeavesBlock)) {
                 return y;
             }
         }
@@ -135,25 +161,31 @@ public class LavaLakePositioner {
 
     private BlockState getBlockStateofTopBlock(BlockPos pos) {
         try {
-            BlockPos posAtTop = new BlockPos(pos.getX(), world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ()), pos.getZ());
-            return world.getBlockState(posAtTop);
+            throw new RuntimeException("ignore");
+//            BlockPos posAtTop = new BlockPos(pos.getX(),
+////                    world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ())
+//                    getValidYPos(pos),
+//                    pos.getZ());
+//            return world.getBlockState(posAtTop);
         } catch (RuntimeException ignored){
             BlockView column = chunkGenerator.getColumnSample(
                     pos.getX(),
                     pos.getZ()
             );
-            for (int y = chunkGenerator.getMaxY() - 1; y >= 0; --y) {
-                BlockState state = column.getBlockState(
-                        new BlockPos(pos.getX(), y, pos.getZ())
-                );
+            int y = getValidYPos(pos);
+            return column.getBlockState(new BlockPos(pos.getX(), y, pos.getZ()));
 
-                if (state.getMaterial().blocksMovement()
-                        && !(state.getBlock() instanceof LeavesBlock)
-                        && state.getMaterial() != Material.WOOD) {
-                    return state;
-                }
-            }
+//            for (int y = chunkGenerator.getMaxY() - 1; y >= 0; --y) {
+//                BlockState state = column.getBlockState(
+//                        new BlockPos(pos.getX(), y, pos.getZ())
+//                );
+//
+//                if (state.getMaterial().blocksMovement()
+//                        && !(state.getBlock() instanceof LeavesBlock)) {
+//                    return state;
+//                }
+//            }
         }
-        return Blocks.GRASS_BLOCK.getDefaultState();
+//        return Blocks.GRASS_BLOCK.getDefaultState();
     }
 }

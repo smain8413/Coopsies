@@ -29,7 +29,6 @@ public abstract class ChunkGeneratorMixin implements ChunkGeneratorExtras {
     public void onGenerateFeatures(ChunkRegion region, StructureAccessor accessor, CallbackInfo ci) {
         for (Runnable key: runOnGenerate.keySet()) {
             if (!runOnGenerate.get(key).equals(region)) continue;
-            // might be better ways (net.minecraft.world.chunk.ProtoChunk#setStatus)
             key.run();
         }
     }

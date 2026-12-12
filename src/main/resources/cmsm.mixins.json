@@ -17,6 +17,7 @@
     "server.mixins.condition.EndPortalMixin",
     "server.mixins.condition.LivingEntityMixin",
     "server.mixins.debug.ChunkGeneratorMixin",
+    "server.mixins.debug.ChunkRegionMixin",
     "server.mixins.debug.DesertPyramidMixin",
     "server.mixins.debug.ProtoChunkMixin",
     "server.mixins.debug.ServerPlayerEntityMixin",

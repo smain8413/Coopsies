@@ -9,6 +9,7 @@ import net.minecraft.block.Material;
 import net.minecraft.client.util.math.Vector4f;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.ChunkRegion;
@@ -40,7 +41,7 @@ public class LavaLakePositioner {
     private final StructureAccessor structureAccessor;
     private final ServerWorldAccess world;
     private static int generateCalls = 0;
-    private static final int MAX_GENERATE_CALLS = 10;
+    private static final int MAX_GENERATE_CALLS = 100;
 
 
     public LavaLakePositioner(BlockPos pos, ServerWorldAccess world, int structureRadius, ChunkGenerator chunkGenerator, StructureAccessor structureAccessor) {
@@ -77,6 +78,7 @@ public class LavaLakePositioner {
             ((ChunkExtras) ((ChunkRegion)world).getChunk(centerPos.getX() >> 4, centerPos.getZ() >> 4, ChunkStatus.EMPTY, true)).coop_speedrun_mod_f$QueueForChunkStatus(() -> {
                 boolean generated = !Feature.LAKE.generate(world, structureAccessor, chunkGenerator, random, centerPos, new SingleStateFeatureConfig(Blocks.LAVA.getDefaultState()));
                 System.out.println("Lake generated: " + generated);
+//                Feature.LAKE.generate(world, structureAccessor, chunkGenerator, random, centerPos.down(2), new SingleStateFeatureConfig(Blocks.LAVA.getDefaultState()));
                 if (!generated) generate(); // Questionable idea
             }, ChunkStatus.STRUCTURE_STARTS, new ChunkPos(centerPos));
         } catch (Exception e) {
@@ -85,10 +87,10 @@ public class LavaLakePositioner {
         }
     }
 
-    private BlockPos getValidPosition() { //  next up ensure that LakeFeature.class:80 is going to be valid (check +15, (-4)+7(find real answer), +15)
-        BlockPos pos = getRandomPosition();
+    private BlockPos getValidPosition() { //TODO next up ensure that LakeFeature.class:80 is going to be valid (check +15, (-4)+7(find real answer), +15)
+        BlockPos pos = getRandomPosition(); // maybe there should be some kind of way to visualize this
         if (pos == null || pos.getY() <= 0) return null;
-        System.out.println(pos.getY() + " (~59)");
+        System.out.println(pos.getY() + " (~91)");
         BlockState topBlock = getBlockStateofTopBlock(pos);
         if (topBlock.getBlock().equals(Blocks.AIR)) return null;
 //        System.out.println(topBlock.getBlock());
@@ -96,7 +98,10 @@ public class LavaLakePositioner {
         int directionIteration = 0;
         while (!topBlock.getMaterial().isSolid()) {
             Vec3i currentDirection = DIRECTIONS.get(directionIteration);
-            checkPos.add(currentDirection);
+            // this is horribly jank please do it properly
+            Vec3i offset = currentDirection.getX() >= 0 && currentDirection.getZ() >=0 ?
+                    currentDirection.offset(Direction.fromVector(currentDirection.getX(), currentDirection.getY(), currentDirection.getZ()), 15) : currentDirection;
+            checkPos.add(offset);
             if (!checkPos.isWithinDistance(centerPos, maxRadius + structureRadius)) {
                 checkPos.set(pos);
                 if (++directionIteration >= DIRECTIONS.size()) {
@@ -104,6 +109,11 @@ public class LavaLakePositioner {
                 }
             }
             topBlock = getBlockStateofTopBlock(checkPos);
+            if (topBlock.getMaterial().isSolid()) {
+                if (currentDirection.getX() <= 0 && currentDirection.getZ() <= 0) {
+                    checkPos.add(-15, 0, -15);
+                }
+            }
         }
         return checkPos;
     }

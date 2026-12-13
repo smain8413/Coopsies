@@ -2,16 +2,12 @@ package com.github.smain8413.cmsm.mixin.server.mixins.debug;
 
 
 import com.github.smain8413.cmsm.Cmsm;
-import com.github.smain8413.cmsm.utils.interfaces.ServerExtras;
 import com.github.smain8413.cmsm.utils.interfaces.ServerWorldExtras;
-import com.github.smain8413.cmsm.worldgen.LavaLakeCreator;
 import com.github.smain8413.cmsm.worldgen.LavaLakeGenerator;
-import com.github.smain8413.cmsm.worldgen.LavaLakePositioner;
 import net.minecraft.structure.*;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
-import net.minecraft.world.Heightmap;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.gen.StructureAccessor;
 import net.minecraft.world.gen.chunk.ChunkGenerator;

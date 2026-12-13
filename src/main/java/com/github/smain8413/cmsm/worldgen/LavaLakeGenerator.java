@@ -3,10 +3,8 @@ package com.github.smain8413.cmsm.worldgen;
 
 import com.google.common.collect.Lists;
 import net.minecraft.block.*;
-import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.biome.Biomes;
@@ -29,8 +27,8 @@ public class LavaLakeGenerator {
     private final long populationSeed;
     private final BlockPos origin;
     private final BlockPos originFlat;
-    private List<Direction> localDirections = new ArrayList<>(4);
-    private List<BlockPos> lakePositions = new ArrayList<>();
+    private final List<Direction> localDirections;
+    private final List<BlockPos> lakePositions = new ArrayList<>();
 
     public List<BlockPos> getLakePositions() {
         return lakePositions;

@@ -34,6 +34,7 @@ public abstract class MinecraftServerMixin extends MinecraftServer implements De
         super(thread, modifiable, session, saveProperties, resourcePackManager, proxy, dataFixer, serverResourceManager, minecraftSessionService, gameProfileRepository, userCache, worldGenerationProgressListenerFactory);
     }
 
+    @SuppressWarnings("WhileLoopReplaceableByForEach")
     @Inject(method = "setupServer", at = @At("RETURN"))
     void onSetupFinish(CallbackInfoReturnable<Boolean> cir) {
         Iterator<ServerWorld> worldIterator = getWorlds().iterator();

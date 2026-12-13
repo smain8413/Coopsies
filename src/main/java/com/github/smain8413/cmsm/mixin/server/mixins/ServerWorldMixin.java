@@ -34,8 +34,6 @@ import java.util.function.Supplier;
 
 @Mixin(ServerWorld.class)
 public abstract class ServerWorldMixin extends World implements ServerWorldAccess, ServerWorldExtras {
-//    @Shadow
-//    public abstract void tick(BooleanSupplier shouldKeepTicking);
 
     @Unique
     List<QueuedAction> tickQueueActions = new ArrayList<>();
@@ -63,9 +61,6 @@ public abstract class ServerWorldMixin extends World implements ServerWorldAcces
         super(mutableWorldProperties, registryKey, registryKey2, dimensionType, profiler, bl, bl2, l);
     }
 
-//    @Unique
-//    private static List<QueuedAction> tickQueueActions = new ArrayList<>();
-
 
     @Inject(method = "tick", at = @At("TAIL"))
     public void onTick(BooleanSupplier shouldKeepTicking, CallbackInfo ci){ // maybe if you tag it onto save instead
@@ -86,6 +81,7 @@ public abstract class ServerWorldMixin extends World implements ServerWorldAcces
         spawnEntity(horseEntity);
     }
 
+    @SuppressWarnings("rawtypes")
     @Inject(method = "<init>", at = @At("TAIL"))
     private void onConstruct(MinecraftServer server, Executor workerExecutor, LevelStorage.Session session, ServerWorldProperties properties, RegistryKey registryKey, RegistryKey registryKey2, DimensionType dimensionType, WorldGenerationProgressListener generationProgressListener, ChunkGenerator chunkGenerator, boolean bl, long l, List list, boolean bl2, CallbackInfo ci)
     {

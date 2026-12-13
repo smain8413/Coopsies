@@ -10,6 +10,7 @@
     "server.accessors.debug.ServerWorldAccessor",
     "server.accessors.debug.SessionAccessor",
     "server.accessors.debug.ThreadedAnvilChunkStorageAccessor",
+    "server.mixins.MinecraftServerMixin",
     "server.mixins.PlayerManagerMixin",
     "server.mixins.ServerMixin",
     "server.mixins.ServerPlayNetworkHandlerMixin",

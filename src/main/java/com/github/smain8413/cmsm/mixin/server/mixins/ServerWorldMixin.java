@@ -3,6 +3,7 @@ package com.github.smain8413.cmsm.mixin.server.mixins;
 import com.github.smain8413.cmsm.Cmsm;
 import com.github.smain8413.cmsm.utils.object_oriented.QueuedAction;
 import com.github.smain8413.cmsm.utils.interfaces.ServerWorldExtras;
+import com.github.smain8413.cmsm.worldgen.LavaLakeGenerator;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.passive.HorseEntity;
 import net.minecraft.server.MinecraftServer;
@@ -39,9 +40,23 @@ public abstract class ServerWorldMixin extends World implements ServerWorldAcces
     @Unique
     List<QueuedAction> tickQueueActions = new ArrayList<>();
 
+    @Unique
+    List<LavaLakeGenerator> lavaLakeGenerators = new ArrayList<>();
+
+
     @Override
     public void cmsm$runNextTick(QueuedAction action) {
         tickQueueActions.add(action);
+    }
+
+    @Override
+    public Iterable<LavaLakeGenerator> cmsm$getLavaLakeGenerators() {
+        return lavaLakeGenerators;
+    }
+
+    @Override
+    public void cmsm$addLavaLakeGenerator(LavaLakeGenerator generator) {
+        this.lavaLakeGenerators.add(generator);
     }
 
     protected ServerWorldMixin(MutableWorldProperties mutableWorldProperties, RegistryKey<World> registryKey, RegistryKey<DimensionType> registryKey2, DimensionType dimensionType, Supplier<Profiler> profiler, boolean bl, boolean bl2, long l) {

@@ -44,24 +44,12 @@ public abstract class ProtoChunkMixin implements Chunk, ChunkExtras {
     public void coop_speedrun_mod_f$setRegion(ChunkRegion region) {
         this.region = region;
     }
-
+     // get rid of this
     @Unique
     @Override
     public void coop_speedrun_mod_f$QueueForChunkStatus(Runnable onReachStatus, ChunkStatus status, ChunkPos initialPos) {
         if (this.getStatus().isAtLeast(status)) {
-//            for (Vec3i chunkPosOffset: ADJACENT) {
-//                Chunk adjacentChunk = region.getChunk(getPos().x + chunkPosOffset.getX(), getPos().z + chunkPosOffset.getZ(), status, false);
-//                if (adjacentChunk == null) {
-//                    adjacentChunk = region.getChunk(getPos().x + chunkPosOffset.getX(), getPos().z + chunkPosOffset.getZ(), ChunkStatus.EMPTY);
-//                    if (adjacentChunk != null && adjacentChunk.getPos().getCenterBlockPos().isWithinDistance(initialPos.getCenterBlockPos(),31)) {
-//                        ((ChunkExtras)adjacentChunk).coop_speedrun_mod_f$QueueForChunkStatus(onReachStatus, status, initialPos);
-//                    }
-//                }
-//            }
-//            try {
-//                onReachStatus.run();
-//            } catch (Exception ignored) {}
-//            return;
+
             onReachStatus.run();
         }
         statusQueue.put(onReachStatus, status);
@@ -71,22 +59,6 @@ public abstract class ProtoChunkMixin implements Chunk, ChunkExtras {
     @Inject(method = "setStatus", at = @At("TAIL"))
     public void onSetStatus(ChunkStatus status, CallbackInfo ci) {
         for (Runnable key: statusQueue.keySet()) {
-//            if (!status.isAtLeast(statusQueue.get(key))) continue;
-//            ChunkPos initialPos = posQueue.get(key);
-////            if (this.getStatus().isAtLeast(status)) {
-//            for (Vec3i chunkPosOffset: ADJACENT) {
-//                Chunk adjacentChunk = region.getChunk(getPos().x + chunkPosOffset.getX(), getPos().z + chunkPosOffset.getZ(), status, false);
-//                if (adjacentChunk == null) {
-//                    adjacentChunk = region.getChunk(getPos().x + chunkPosOffset.getX(), getPos().z + chunkPosOffset.getZ(), ChunkStatus.EMPTY);
-//                    if (adjacentChunk != null && adjacentChunk.getPos().getCenterBlockPos().isWithinDistance(initialPos.getCenterBlockPos(),31)) {
-//                        ((ChunkExtras)adjacentChunk).coop_speedrun_mod_f$QueueForChunkStatus(key, status, initialPos);
-//                    }
-//                }
-//            }
-//            try {
-//                System.out.println("running one onsetstatus");
-//                key.run();
-//            } catch (Exception ignored) {}
             key.run();
                 statusQueue.remove(key);
                 posQueue.remove(key);

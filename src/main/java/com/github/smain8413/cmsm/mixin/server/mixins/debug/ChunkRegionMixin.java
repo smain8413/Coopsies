@@ -51,6 +51,4 @@ public abstract class ChunkRegionMixin implements ServerWorldAccess {
         }
         cir.cancel();
     }
-
-//    @Inject(method = "") //todo? add region to chunks in chunk list
 }

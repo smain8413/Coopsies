@@ -1,7 +1,6 @@
-package com.github.smain8413.cmsm.mixin.server.mixins.debug;
+package com.github.smain8413.cmsm.mixin.server.mixins.worldgen;
 
 
-import com.github.smain8413.cmsm.Cmsm;
 import com.github.smain8413.cmsm.utils.interfaces.ServerWorldExtras;
 import com.github.smain8413.cmsm.worldgen.LavaLakeGenerator;
 import net.minecraft.structure.*;
@@ -27,17 +26,11 @@ public abstract class DesertPyramidMixin extends StructurePieceWithDimensions {
     @Inject(method = "generate", at = @At("RETURN"))
     protected void onGenerate(ServerWorldAccess serverWorldAccess, StructureAccessor structureAccessor, ChunkGenerator chunkGenerator, Random random, BlockBox boundingBox, ChunkPos chunkPos, BlockPos blockPos, CallbackInfoReturnable<Boolean> cir) {
         if (Math.abs(blockPos.getX()) < 500 && Math.abs(blockPos.getZ()) < 500) {
-//            structureAccessor.addStructureReference();
-            if (Cmsm.debug) {
-//                BlockPos pos = new LavaLakeCreator().create(blockPos, serverWorldAccess, 40, 64, structureAccessor, chunkGenerator, boundingBox);
 
-                System.out.println("Block: " + serverWorldAccess.getBlockState(
-                        new BlockPos(blockPos.getX(), 64, blockPos.getZ())
-                ));
-//                new LavaLakePositioner(blockPos, serverWorldAccess, 40, chunkGenerator, structureAccessor).generate();
-                // might need worldextras (hope not)
-                ((ServerWorldExtras)serverWorldAccess.getWorld()).cmsm$addLavaLakeGenerator(new LavaLakeGenerator(blockPos, 4, 80, serverWorldAccess.getSeed()));
-            }
+            System.out.println("Block: " + serverWorldAccess.getBlockState(
+                    new BlockPos(blockPos.getX(), 64, blockPos.getZ())
+            ));
+            ((ServerWorldExtras)serverWorldAccess.getWorld()).cmsm$addLavaLakeGenerator(new LavaLakeGenerator(blockPos, 4, 80, serverWorldAccess.getSeed()));
         }
     }
 

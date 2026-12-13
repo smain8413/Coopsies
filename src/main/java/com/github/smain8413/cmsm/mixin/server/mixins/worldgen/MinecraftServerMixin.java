@@ -1,4 +1,4 @@
-package com.github.smain8413.cmsm.mixin.server.mixins;
+package com.github.smain8413.cmsm.mixin.server.mixins.worldgen;
 
 
 import com.github.smain8413.cmsm.utils.interfaces.ServerWorldExtras;
@@ -37,7 +37,7 @@ public abstract class MinecraftServerMixin extends MinecraftServer implements De
     @SuppressWarnings("WhileLoopReplaceableByForEach")
     @Inject(method = "setupServer", at = @At("RETURN"))
     void onSetupFinish(CallbackInfoReturnable<Boolean> cir) {
-        Iterator<ServerWorld> worldIterator = getWorlds().iterator();
+        Iterator<ServerWorld> worldIterator = getWorlds().iterator(); //TODO qualify only if lava lakes decided to generate
         while (worldIterator.hasNext()) {
             ServerWorld world = worldIterator.next();
             Iterator<LavaLakeGenerator> generators = ((ServerWorldExtras)world).cmsm$getLavaLakeGenerators().iterator();

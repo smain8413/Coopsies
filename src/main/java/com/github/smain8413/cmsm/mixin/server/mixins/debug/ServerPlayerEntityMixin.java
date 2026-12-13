@@ -38,8 +38,6 @@ public abstract class ServerPlayerEntityMixin extends PlayerEntity implements Sc
 
     @Shadow @Final public MinecraftServer server;
 
-//    @Shadow public abstract void teleport(ServerWorld targetWorld, double x, double y, double z, float yaw, float pitch);
-
     @Shadow
     public abstract void openHandledScreen(ScreenHandler handler);
 
@@ -51,11 +49,7 @@ public abstract class ServerPlayerEntityMixin extends PlayerEntity implements Sc
     public void startRiding(Entity entity, boolean force, CallbackInfoReturnable<Boolean> cir){
 
         if (!Cmsm.debug) return;
-        LOGGER.info("resetting world");
-//        openHandledScreen(new FinishScreenHandler(null, 0, ScreenHandlerContext.create(world, new BlockPos(getPos()))));
-        //openHandledScreen();
-//        WorldReset.Reset(server);
-//        this.inventory.insertStack(new ItemStack(Items.DIAMOND_SWORD));
+        //                                                                                                                                    🔥🔥
         this.getAttributes().getCustomInstance(EntityAttributes.GENERIC_ATTACK_DAMAGE).addPersistentModifier(new EntityAttributeModifier("hi", 1000d, EntityAttributeModifier.Operation.ADDITION));
         world.setBlockState(new BlockPos(this.getPos()), Blocks.END_PORTAL.getDefaultState());
 

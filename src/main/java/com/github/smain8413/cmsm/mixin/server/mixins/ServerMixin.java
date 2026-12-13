@@ -70,10 +70,4 @@ public abstract class ServerMixin extends ReentrantThreadExecutor<ServerTask> im
         progressData = data;
     }
 
-//    @Inject(method = "<init>", at = @At("RETURN"))
-//    private void onConstruct(Thread thread, RegistryTracker.Modifiable modifiable, LevelStorage.Session session, SaveProperties saveProperties, ResourcePackManager resourcePackManager, Proxy proxy, DataFixer dataFixer, ServerResourceManager serverResourceManager, MinecraftSessionService minecraftSessionService, GameProfileRepository gameProfileRepository, UserCache userCache, WorldGenerationProgressListenerFactory worldGenerationProgressListenerFactory, CallbackInfo ci) {
-////        MinecraftServer ts = (MinecraftServer)((Object)this);
-////        Cmsm.SERVER = (ts);
-////        this.minecraftCoopMultiplayerSpeedrunMod$setProgressData(new ProgressData(ts));
-//    }
 }

@@ -18,7 +18,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.zip.GZIPInputStream;
 
-public class ProgressData {
+public class ProgressData { //TODO add seed config to progress data
     public MinecraftServer server;
 //    public boolean dragonAlive;
     private ProgressDataHelper.ProgressionLevel progressionLevel;

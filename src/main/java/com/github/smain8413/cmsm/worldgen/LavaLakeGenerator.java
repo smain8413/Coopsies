@@ -54,7 +54,7 @@ public class LavaLakeGenerator {
             Direction direction = localDirections.get(0);
             ChunkRandom random = new ChunkRandom();
             random.setDecoratorSeed(populationSeed, DIRECTIONS.indexOf(direction), 10);
-            int primaryDistance = range + 1; // maybe add a little variation??
+            int primaryDistance = range + random.nextInt(16); // possibly more likely to have a success story
             int offsetDistance = random.nextInt(range * 2) - range;
 
             posOffset.move(direction, primaryDistance)

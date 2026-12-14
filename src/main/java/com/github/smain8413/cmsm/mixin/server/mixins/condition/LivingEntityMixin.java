@@ -2,6 +2,8 @@ package com.github.smain8413.cmsm.mixin.server.mixins.condition;
 
 import com.github.smain8413.cmsm.utils.interfaces.ServerExtras;
 import com.github.smain8413.cmsm.utils.object_oriented.ProgressData;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -26,14 +28,14 @@ public abstract class LivingEntityMixin extends Entity {
         super(type, world);
     }
 
-    @Debug
+    @Environment(EnvType.SERVER)
     @Inject(method = "onDeath", at = @At("HEAD"))
     private void onDeath(DamageSource source, CallbackInfo ci) {
 //        LivingEntity ts = (LivingEntity) (Object) this;
 
         // assumes standard
         if (this.getType() != EntityType.ENDER_DRAGON
-//                || this.dead
+                || this.dead
                 || this.removed) return;
         ProgressData progressData = ((ServerExtras) Objects.requireNonNull(getServer())).minecraftCoopMultiplayerSpeedrunMod$getProgressData();
         if(progressData.getProgressionLevel().compareTo(ProgressData.ProgressDataHelper.ProgressionLevel.DRAGON) < 0) {

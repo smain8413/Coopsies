@@ -10,7 +10,6 @@
     "server.accessors.debug.ServerWorldAccessor",
     "server.accessors.debug.SessionAccessor",
     "server.accessors.debug.ThreadedAnvilChunkStorageAccessor",
-    "server.mixins.worldgen.MinecraftServerMixin",
     "server.mixins.PlayerManagerMixin",
     "server.mixins.ServerMixin",
     "server.mixins.ServerPlayNetworkHandlerMixin",
@@ -19,15 +18,17 @@
     "server.mixins.condition.LivingEntityMixin",
     "server.mixins.debug.ChunkGeneratorMixin",
     "server.mixins.debug.ChunkRegionMixin",
-    "server.mixins.worldgen.DesertPyramidMixin",
     "server.mixins.debug.ProtoChunkMixin",
     "server.mixins.debug.ServerPlayerEntityMixin",
     "server.mixins.set_seed.with_seed.BiomeSourceMixin",
     "server.mixins.set_seed.with_seed.SurfaceChunkGeneratorMixin",
-    "server.mixins.set_seed.with_seed.VanillaLayeredBiomeSourceMixin"
+    "server.mixins.set_seed.with_seed.VanillaLayeredBiomeSourceMixin",
+    "server.mixins.worldgen.DedicatedServerMixin",
+    "server.mixins.worldgen.DesertPyramidMixin"
   ],
   "client": [
     "client.ui.mixins.CreditsScreenMixin",
+    "server.mixins.worldgen.IntegratedServerMixin",
     "client.ui.mixins.WorldScreenMixin"
   ],
   "injectors": {

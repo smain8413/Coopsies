@@ -52,7 +52,7 @@ public class ProgressData { //TODO add seed config to progress data
 //        player.openHandledScreen();
     }
 
-    public void addVoteToFinish(ServerPlayerEntity player) {
+    public void addVoteToFinish(ServerPlayerEntity player /*add perms*/) {
         voteFinishEarly++;
         if ((float)playersToFinish / (float)voteFinishEarly >= finishEarlyPercentage) {
             finish();

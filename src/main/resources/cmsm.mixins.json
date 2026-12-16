@@ -14,6 +14,7 @@
     "server.mixins.ServerMixin",
     "server.mixins.ServerPlayNetworkHandlerMixin",
     "server.mixins.ServerWorldMixin",
+    "server.mixins.commands.CommandManagerMixin",
     "server.mixins.condition.EndPortalMixin",
     "server.mixins.condition.LivingEntityMixin",
     "server.mixins.debug.ChunkGeneratorMixin",
@@ -28,8 +29,8 @@
   ],
   "client": [
     "client.ui.mixins.CreditsScreenMixin",
-    "server.mixins.worldgen.IntegratedServerMixin",
-    "client.ui.mixins.WorldScreenMixin"
+    "client.ui.mixins.WorldScreenMixin",
+    "server.mixins.worldgen.IntegratedServerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -1,6 +1,8 @@
 package com.github.smain8413.cmsm.mixin.server.mixins.set_seed.with_seed;
 
 import com.github.smain8413.cmsm.utils.interfaces.SurfaceChunkGenExtra;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.chunk.ChunkGeneratorType;
@@ -18,7 +20,7 @@ public abstract class SurfaceChunkGeneratorMixin extends ChunkGenerator implemen
     @Final
     @Shadow
     ChunkGeneratorType field_24774;
-
+    @Environment(EnvType.SERVER)
     public ChunkGenerator withSeed(long seed) {
         return new SurfaceChunkGenerator(this.biomeSource.withSeed(seed), seed, this.field_24774);
     }

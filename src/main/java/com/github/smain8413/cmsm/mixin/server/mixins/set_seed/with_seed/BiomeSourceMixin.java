@@ -9,7 +9,6 @@ import org.spongepowered.asm.mixin.Unique;
 
 @Mixin(BiomeSource.class)
 public abstract class BiomeSourceMixin implements BiomeAccess.Storage {
-    @Unique
     @Environment(EnvType.SERVER)
     public abstract BiomeSource withSeed(long seed);
 

@@ -1,6 +1,8 @@
 package com.github.smain8413.cmsm.mixin.server.mixins.commands;
 
+import com.github.smain8413.cmsm.commands.CoopsiesSetPermsCommand;
 import com.github.smain8413.cmsm.commands.ResetCommand;
+import com.github.smain8413.cmsm.commands.VoteResetCommand;
 import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
@@ -19,6 +21,8 @@ public abstract class CommandManagerMixin {
 
     @Inject(method = "<init>", at = @At(value = "TAIL"))
     private void onInit(CommandManager.RegistrationEnvironment environment, CallbackInfo ci) {
+        VoteResetCommand.register(this.dispatcher);
         ResetCommand.register(this.dispatcher);
+        CoopsiesSetPermsCommand.register(dispatcher);
     }
 }

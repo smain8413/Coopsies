@@ -5,17 +5,21 @@ import com.github.smain8413.cmsm.reset.WorldReset;
 import net.minecraft.nbt.*;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.tag.Tag;
 import net.minecraft.util.Util;
 import net.minecraft.util.WorldSavePath;
+import org.apache.commons.lang3.NotImplementedException;
+import org.apache.logging.log4j.core.util.UuidUtil;
 
+import javax.sql.rowset.serial.SerialArray;
 import java.io.DataInputStream;
 import java.io.IOException;
+import java.io.ObjectInputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
+import java.util.stream.Collectors;
 import java.util.zip.GZIPInputStream;
 
 public class ProgressData { //TODO add seed config to progress data
@@ -25,7 +29,8 @@ public class ProgressData { //TODO add seed config to progress data
     public final ProgressDataHelper.ProgressionLevel winCondition = ProgressDataHelper.ProgressionLevel.END_PORTAL;
     public int playersFinished;
     public int playersToFinish;
-    public int voteFinishEarly;
+//    public int voteFinishEarly;
+    public List<ServerPlayerEntity> votesToFinish = new ArrayList<>();
     public float finishEarlyPercentage; // 0.00f-1.00f
     // player permissions pertain to voting as well as config
     protected Map<ServerPlayerEntity, ProgressDataHelper.ResetPermissions> playerPermissionsMap = new HashMap<>();
@@ -46,15 +51,16 @@ public class ProgressData { //TODO add seed config to progress data
         playersFinished++;
         if (playersFinished >= playersToFinish) {
             finish();
-            return;
+//            return;
         }
-        player.closeCurrentScreen();
+//        player.closeCurrentScreen();
 //        player.openHandledScreen();
     }
 
     public void addVoteToFinish(ServerPlayerEntity player /*add perms*/) {
-        voteFinishEarly++;
-        if ((float)playersToFinish / (float)voteFinishEarly >= finishEarlyPercentage) {
+//        voteFinishEarly++;
+        votesToFinish.add(player);
+        if ((float)playersToFinish / (float)votesToFinish.size() >= finishEarlyPercentage) {
             finish();
         }
     }
@@ -71,7 +77,8 @@ public class ProgressData { //TODO add seed config to progress data
     }
 
     public ProgressDataHelper.ResetPermissions getPlayerPermissions(ServerPlayerEntity player) {
-        if (!playerPermissionsMap.containsKey(player)) playerPermissionsMap.put(player, ProgressDataHelper.ResetPermissions.PLAYER);
+        if (!playerPermissionsMap.containsKey(player)) playerPermissionsMap.put(player,
+                player.hasPermissionLevel(4) ? ProgressDataHelper.ResetPermissions.OWNER : ProgressDataHelper.ResetPermissions.PLAYER);
         return playerPermissionsMap.get(player);
     }
 
@@ -79,7 +86,7 @@ public class ProgressData { //TODO add seed config to progress data
     public void reset() {
         progressionLevel = ProgressDataHelper.ProgressionLevel.SPAWN;
         playersFinished = 0;
-        voteFinishEarly = 0;
+        votesToFinish.clear();
     }
 
     public void finish() {
@@ -116,6 +123,12 @@ public class ProgressData { //TODO add seed config to progress data
         // config
         tag.put("players_to_finish", IntTag.of(playersToFinish));
         tag.put("finish_early_percentage", FloatTag.of(finishEarlyPercentage));
+        CompoundTag votesList = new CompoundTag();
+        for (ServerPlayerEntity player: votesToFinish) {
+            if (player == null) break;
+            votesList.putUuid(player.getName().asString(), player.getUuid());
+        }
+        tag.put("votes_finish_early", votesList);
         // player permissions
         CompoundTag playerPerms = new CompoundTag();
         for (ServerPlayerEntity player: playerPermissionsMap.keySet()) {
@@ -140,6 +153,11 @@ public class ProgressData { //TODO add seed config to progress data
             if (player == null) continue;
             playerPermissionsMap.put(player, ProgressDataHelper.ResetPermissions.values()[playerPerms.getInt(uuid)]);
         }
+        CompoundTag finishVotes = pData.getCompound("votes_finish_early");
+        for (String name: finishVotes.getKeys()) {
+            String uuid = String.valueOf(finishVotes.getUuid(name));
+            votesToFinish.add(ProgressDataHelper.getPlayerFromUUID(uuid));
+        }
     }
 
     protected void loadDefaults() {
@@ -160,7 +178,7 @@ public class ProgressData { //TODO add seed config to progress data
                 rootPath = rootPath.substring(0, rootPath.lastIndexOf("\\"));
                 break;
             default:
-                throw new RuntimeException("unsupported os");
+                throw new NotImplementedException("unsupported os");
         }
 
         Path path = Paths.get(rootPath);
@@ -177,7 +195,7 @@ public class ProgressData { //TODO add seed config to progress data
                 rootPath = rootPath.substring(0, rootPath.lastIndexOf("\\"));
                 break;
             default:
-                throw new RuntimeException("unsupported os");
+                throw new NotImplementedException("unsupported os");
         }
         Path path = Paths.get(rootPath);
         try {
@@ -190,6 +208,7 @@ public class ProgressData { //TODO add seed config to progress data
 
     public static class ProgressDataHelper {
         public enum ResetPermissions {
+            ADVENTURER,
             PLAYER,
             ADMIN,
             OWNER

@@ -4,16 +4,17 @@ package com.github.smain8413.cmsm.commands;
 import com.github.smain8413.cmsm.utils.interfaces.ServerExtras;
 import com.github.smain8413.cmsm.utils.object_oriented.ProgressData;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.text.LiteralText;
 
 public class ResetCommand {
+
+
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
         dispatcher.register(
-                        CommandManager.literal("reset_world").requires((serverCommandSource) -> serverCommandSource.hasPermissionLevel(3))
+                        CommandManager.literal("coopsies:reset_world").requires(source->hasPermissionLevel(source, ProgressData.ProgressDataHelper.ResetPermissions.PLAYER))
                                 .executes(commandContext -> resetAll(commandContext.getSource())));
     }
 
@@ -22,12 +23,30 @@ public class ResetCommand {
         return 1;
     }
 
-    protected static boolean hasCoopsiesPerms(ServerCommandSource serverCommandSource) {
+    protected static boolean hasCoopsiesAdmin(ServerCommandSource serverCommandSource) {
         try {
             return ((ServerExtras)serverCommandSource.getMinecraftServer()).minecraftCoopMultiplayerSpeedrunMod$getProgressData().getPlayerPermissions(serverCommandSource.getPlayer()).compareTo(ProgressData.ProgressDataHelper.ResetPermissions.ADMIN) >= 0;
         } catch (CommandSyntaxException e) {
             serverCommandSource.sendError(new LiteralText(e.getMessage()));
+            e.printStackTrace();
             return serverCommandSource.hasPermissionLevel(3);
         }
     }
+
+    protected static boolean hasPermissionLevel(ServerCommandSource source, ProgressData.ProgressDataHelper.ResetPermissions permissionLevel) {
+//        System.out.println("hi");
+        ProgressData progressData = ((ServerExtras)source.getMinecraftServer()).minecraftCoopMultiplayerSpeedrunMod$getProgressData();
+        boolean valid = false;
+        try { //TODO fix the part where it knows the permission level and completely ignores it
+            System.out.println("player permission level " + progressData.getPlayerPermissions(source.getPlayer()));
+            valid = progressData.getPlayerPermissions(source.getPlayer()).compareTo(permissionLevel) >= 0;
+        } catch (CommandSyntaxException e) {
+            e.printStackTrace();
+            valid = source.hasPermissionLevel(permissionLevel.ordinal());
+        }
+        return valid;
+    }
+
+
+
 }

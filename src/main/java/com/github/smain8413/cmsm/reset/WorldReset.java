@@ -1,7 +1,5 @@
 package com.github.smain8413.cmsm.reset;
 
-//import com.github.smain8413.cmsm.utils.object_oriented.AdvancementTrackerExtras;
-
 import com.github.smain8413.cmsm.utils.object_oriented.*;
 import com.github.smain8413.cmsm.utils.object_oriented.QueuedAction;
 import com.github.smain8413.cmsm.utils.object_oriented.WorldData;

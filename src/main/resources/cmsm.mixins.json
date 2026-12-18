@@ -25,7 +25,8 @@
     "server.mixins.set_seed.with_seed.SurfaceChunkGeneratorMixin",
     "server.mixins.set_seed.with_seed.VanillaLayeredBiomeSourceMixin",
     "server.mixins.worldgen.DedicatedServerMixin",
-    "server.mixins.worldgen.DesertPyramidMixin"
+    "server.mixins.worldgen.DesertPyramidMixin",
+    "server.mixins.worldgen.VillageMixin"
   ],
   "client": [
     "client.ui.mixins.CreditsScreenMixin",

@@ -2,16 +2,12 @@ package com.github.smain8413.cmsm.mixin.server.mixins;
 
 
 import com.github.smain8413.cmsm.Cmsm;
-import com.github.smain8413.cmsm.screen.FinishScreen;
-import com.github.smain8413.cmsm.screen.handler.FinishScreenHandler;
 import com.github.smain8413.cmsm.utils.object_oriented.ProgressData;
 import com.github.smain8413.cmsm.utils.interfaces.ServerExtras;
 import net.minecraft.network.ClientConnection;
-import net.minecraft.screen.NamedScreenHandlerFactory;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.PlayerManager;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.text.LiteralText;
 import org.apache.logging.log4j.Logger;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;

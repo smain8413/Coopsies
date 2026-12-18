@@ -24,7 +24,7 @@ import java.util.Set;
 
 public class CoopsiesSetPermsCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
-        LiteralArgumentBuilder<ServerCommandSource> argumentBuilder = CommandManager.literal("coopsies:set_reset_perms").requires(ResetCommand::hasCoopsiesAdmin);
+        LiteralArgumentBuilder<ServerCommandSource> argumentBuilder = CommandManager.literal("coopsies:set_reset_perms").requires(source -> ResetCommand.hasPermissionLevel(source, ResetPermissions.OWNER));
 
         ResetPermissions[] permissionsList = ResetPermissions.values();
         for (ResetPermissions permission : permissionsList) {

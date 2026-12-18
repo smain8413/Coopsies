@@ -2,8 +2,6 @@ package com.github.smain8413.cmsm.network;
 
 import com.github.smain8413.cmsm.Cmsm;
 import io.netty.buffer.Unpooled;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.Packet;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.listener.ServerPlayPacketListener;
@@ -11,7 +9,6 @@ import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
 import net.minecraft.util.Identifier;
 
 import java.io.IOException;
-import java.util.UUID;
 
 public class PlayerVoteC2SPacket extends CustomPayloadC2SPacket implements Packet<ServerPlayPacketListener> {
     public static final Identifier identifier = new Identifier(Cmsm.MODID, "player_vote_packet");

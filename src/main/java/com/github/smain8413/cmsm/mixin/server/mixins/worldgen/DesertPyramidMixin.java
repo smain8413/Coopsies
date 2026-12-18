@@ -26,10 +26,6 @@ public abstract class DesertPyramidMixin extends StructurePieceWithDimensions {
     @Inject(method = "generate", at = @At("RETURN"))
     protected void onGenerate(ServerWorldAccess serverWorldAccess, StructureAccessor structureAccessor, ChunkGenerator chunkGenerator, Random random, BlockBox boundingBox, ChunkPos chunkPos, BlockPos blockPos, CallbackInfoReturnable<Boolean> cir) {
         if (Math.abs(blockPos.getX()) < 500 && Math.abs(blockPos.getZ()) < 500) {
-
-            System.out.println("Block: " + serverWorldAccess.getBlockState(
-                    new BlockPos(blockPos.getX(), 64, blockPos.getZ())
-            ));
             ((ServerWorldExtras)serverWorldAccess.getWorld()).cmsm$addLavaLakeGenerator(new LavaLakeGenerator(blockPos, 4, 80, serverWorldAccess.getSeed()));
         }
     }

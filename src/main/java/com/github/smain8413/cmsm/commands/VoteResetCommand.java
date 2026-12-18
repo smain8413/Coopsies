@@ -12,7 +12,7 @@ public class VoteResetCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
         dispatcher.register(
                 CommandManager.literal("coopsies:vote_to_reset")
-                        .requires(ResetCommand::hasCoopsiesAdmin)
+                        .requires(source -> ResetCommand.hasPermissionLevel(source, ProgressData.ProgressDataHelper.ResetPermissions.PLAYER))
                         .executes(commandContext -> {
                             ((ServerExtras) commandContext.getSource().getMinecraftServer()).
                                     minecraftCoopMultiplayerSpeedrunMod$getProgressData().addVoteToFinish(commandContext.getSource().getPlayer());

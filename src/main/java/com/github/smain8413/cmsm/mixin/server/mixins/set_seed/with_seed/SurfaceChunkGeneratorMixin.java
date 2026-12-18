@@ -19,7 +19,8 @@ public abstract class SurfaceChunkGeneratorMixin extends ChunkGenerator implemen
     }
     @Final
     @Shadow
-    ChunkGeneratorType field_24774;
+    protected ChunkGeneratorType field_24774;
+
     @Environment(EnvType.SERVER)
     public ChunkGenerator withSeed(long seed) {
         return new SurfaceChunkGenerator(this.biomeSource.withSeed(seed), seed, this.field_24774);

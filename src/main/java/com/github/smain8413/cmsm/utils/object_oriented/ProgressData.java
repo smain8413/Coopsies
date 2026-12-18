@@ -3,8 +3,10 @@ package com.github.smain8413.cmsm.utils.object_oriented;
 import com.github.smain8413.cmsm.Cmsm;
 import com.github.smain8413.cmsm.reset.WorldReset;
 import net.minecraft.nbt.*;
+import net.minecraft.network.MessageType;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.text.LiteralText;
 import net.minecraft.util.Util;
 import net.minecraft.util.WorldSavePath;
 import org.apache.commons.lang3.NotImplementedException;
@@ -24,7 +26,7 @@ public class ProgressData { //TODO add seed config to progress data
     public final ProgressDataHelper.ProgressionLevel winCondition = ProgressDataHelper.ProgressionLevel.END_PORTAL;
     public int playersFinished;
     public int playersToFinish;
-//    public int voteFinishEarly;
+    public float voteFinishEarlyPercentage;
     public final List<ServerPlayerEntity> votesToFinish = new ArrayList<>();
     public float finishEarlyPercentage; // 0.00f-1.00f
     // player permissions pertain to voting as well as config
@@ -44,7 +46,7 @@ public class ProgressData { //TODO add seed config to progress data
 
     public void addPlayerFinish(ServerPlayerEntity player) {
         playersFinished++;
-        if (playersFinished >= playersToFinish) {
+        if (playersFinished >= playersToFinish || (float) playersFinished / server.getCurrentPlayerCount() >= finishEarlyPercentage) {
             finish();
 //            return;
         }
@@ -52,8 +54,13 @@ public class ProgressData { //TODO add seed config to progress data
 
     public void addVoteToFinish(ServerPlayerEntity player /*add perms*/) {
 //        voteFinishEarly++;
+//        System.out.println("player voted");
+        if (votesToFinish.contains(player))return;
+
         votesToFinish.add(player);
-        if ((float)playersToFinish / (float)votesToFinish.size() >= finishEarlyPercentage) {
+        server.getPlayerManager().broadcastChatMessage(new LiteralText(player.getName().asString() + " voted to reset early.\nCurrent votes: " + (votesToFinish.size()) + "/" + (
+                (int)(voteFinishEarlyPercentage * server.getCurrentPlayerCount()) + 1)), MessageType.CHAT, player.getUuid());
+        if ((float)votesToFinish.size() / server.getCurrentPlayerCount() >= voteFinishEarlyPercentage) {  // Perhaps add a player counter
             finish();
         }
     }
@@ -116,6 +123,7 @@ public class ProgressData { //TODO add seed config to progress data
         // config
         tag.put("players_to_finish", IntTag.of(playersToFinish));
         tag.put("finish_early_percentage", FloatTag.of(finishEarlyPercentage));
+        tag.putFloat("vote_finish_percentage", voteFinishEarlyPercentage);
         CompoundTag votesList = new CompoundTag();
         for (ServerPlayerEntity player: votesToFinish) {
             if (player == null) break;
@@ -138,6 +146,7 @@ public class ProgressData { //TODO add seed config to progress data
         playersFinished = pData.getInt("players_finished");
         playersToFinish = pData.getInt("players_to_finish");
         finishEarlyPercentage = pData.getFloat("finish_early_percentage");
+        voteFinishEarlyPercentage = pData.getFloat("vote_finish_percentage");
         CompoundTag playerPerms = pData.getCompound("player_permissions");
         ServerPlayerEntity player;
         for (String uuid : playerPerms.getKeys()) {
@@ -157,6 +166,7 @@ public class ProgressData { //TODO add seed config to progress data
         reset();
         playersToFinish = -1;
         finishEarlyPercentage = 1.00f; // 0 - 1
+        voteFinishEarlyPercentage = .7f;
     }
 
     public static Path getProgressDataPath(MinecraftServer server) {

@@ -10,6 +10,7 @@
     "server.accessors.debug.ServerWorldAccessor",
     "server.accessors.debug.SessionAccessor",
     "server.accessors.debug.ThreadedAnvilChunkStorageAccessor",
+    "server.mixins.IronGolemMixin",
     "server.mixins.PlayerManagerMixin",
     "server.mixins.ServerMixin",
     "server.mixins.ServerPlayNetworkHandlerMixin",
@@ -26,6 +27,7 @@
     "server.mixins.set_seed.with_seed.VanillaLayeredBiomeSourceMixin",
     "server.mixins.worldgen.DedicatedServerMixin",
     "server.mixins.worldgen.DesertPyramidMixin",
+    "server.mixins.worldgen.JungeTempleMixin",
     "server.mixins.worldgen.VillageMixin"
   ],
   "client": [

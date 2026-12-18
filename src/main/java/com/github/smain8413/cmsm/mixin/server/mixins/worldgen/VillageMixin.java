@@ -26,7 +26,7 @@ public abstract class VillageMixin<C extends FeatureConfig> {
         if (!((Object)this instanceof VillageStructureStart))return;
         BlockPos blockPos = chunkPos.getCenterBlockPos();
         if (Math.abs(blockPos.getX()) < 500 && Math.abs(blockPos.getZ()) < 500) {
-            ((ServerWorldExtras)serverWorldAccess.getWorld()).cmsm$addLavaLakeGenerator(new LavaLakeGenerator(blockPos, 4, 80, serverWorldAccess.getSeed()));
+            ((ServerWorldExtras)serverWorldAccess.getWorld()).cmsm$addLavaLakeGenerator(new LavaLakeGenerator(blockPos, 2, 80, serverWorldAccess.getSeed()));
         }
     }
 }

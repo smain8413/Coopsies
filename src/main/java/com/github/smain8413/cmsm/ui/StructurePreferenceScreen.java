@@ -6,7 +6,7 @@ import net.minecraft.text.LiteralText;
 
 public class StructurePreferenceScreen extends Screen {
 
-    Screen parent;
+    final Screen parent;
 
     public StructurePreferenceScreen(Screen parent){
         super(new LiteralText("Structure Settings"));

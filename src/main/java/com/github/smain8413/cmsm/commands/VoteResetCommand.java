@@ -6,8 +6,6 @@ import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 
-import static com.github.smain8413.cmsm.commands.ResetCommand.hasPermissionLevel;
-
 public class VoteResetCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
         dispatcher.register(

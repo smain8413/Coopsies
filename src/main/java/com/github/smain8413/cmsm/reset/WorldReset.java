@@ -1,8 +1,6 @@
 package com.github.smain8413.cmsm.reset;
 
 import com.github.smain8413.cmsm.utils.object_oriented.*;
-import com.github.smain8413.cmsm.utils.object_oriented.QueuedAction;
-import com.github.smain8413.cmsm.utils.object_oriented.WorldData;
 import com.mojang.serialization.Lifecycle;
 import net.minecraft.advancement.Advancement;
 import net.minecraft.server.MinecraftServer;
@@ -75,6 +73,7 @@ public class WorldReset {
     // send players back to overworld through death
     protected static void killEveryone(WorldData data) {
         List<ServerPlayerEntity> players = data.serverWorld.getPlayers();
+        //noinspection ForLoopReplaceableByForEach
         for (int i = 0; i < players.size(); i++) {
             players.get(i).inventory.clear();
             players.get(i).getEnderChestInventory().clear();

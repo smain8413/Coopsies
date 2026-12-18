@@ -66,13 +66,7 @@ public class WorldPreferencesScreen extends Screen {
     @Override
     public void onClose(){
         assert this.client != null;
-        if (this.parent != null){
-            this.client.openScreen(this.parent);
-        }
-        else {
-            this.client.openScreen(null);
-
-        }
+        this.client.openScreen(this.parent);
     }
 
 }

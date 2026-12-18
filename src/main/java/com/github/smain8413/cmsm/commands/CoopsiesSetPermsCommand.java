@@ -8,19 +8,15 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import net.minecraft.client.RunArgs;
-import net.minecraft.command.arguments.EntityArgumentType;
 import net.minecraft.command.arguments.GameProfileArgumentType;
-import net.minecraft.server.PlayerManager;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.LiteralText;
 
 import java.util.Collection;
-import java.util.Collections;
 import java.util.Locale;
-import java.util.Set;
+import java.util.Objects;
 
 public class CoopsiesSetPermsCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
@@ -42,7 +38,7 @@ public class CoopsiesSetPermsCommand {
             context.getSource().sendError(new LiteralText("Permission level must be below your own"));
             return -1;
         }
-        Collection<GameProfile> target = null;
+        Collection<GameProfile> target;
         try {
             target = GameProfileArgumentType.getProfileArgument(context, "target");
         } catch (CommandSyntaxException e) {
@@ -53,7 +49,7 @@ public class CoopsiesSetPermsCommand {
             if(profile == null)break;
             ServerPlayerEntity player = context.getSource().getMinecraftServer().getPlayerManager().getPlayer(profile.getId());
             try {
-                if (data.getPlayerPermissions(player).compareTo(data.getPlayerPermissions(context.getSource().getPlayer())) <= 0 && !player.equals(context.getSource().getPlayer())) {
+                if (data.getPlayerPermissions(player).compareTo(data.getPlayerPermissions(context.getSource().getPlayer())) <= 0 && !Objects.equals(player, context.getSource().getPlayer())) {
                     context.getSource().sendError(new LiteralText("permissions too low to affect " + player.getName()));
                     continue;
                 }

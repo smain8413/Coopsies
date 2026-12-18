@@ -26,7 +26,7 @@ public class PlayerVoteC2SPacket extends CustomPayloadC2SPacket implements Packe
         return packet;
     }
 
-    public static enum VoteType {
+    public enum VoteType {
         RESET,
         FINISH,
         IGNORE

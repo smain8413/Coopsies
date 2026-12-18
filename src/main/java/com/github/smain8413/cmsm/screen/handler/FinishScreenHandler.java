@@ -1,6 +1,5 @@
 package com.github.smain8413.cmsm.screen.handler;
 
-import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.ScreenHandlerContext;

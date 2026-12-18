@@ -45,7 +45,7 @@ public class LavaLakeGenerator {
         localDirections = Lists.newArrayList(DIRECTIONS);
         Collections.shuffle(localDirections);
     }
-
+    // TODO fix issue where lava lakes will generate wherever they want to (around a village at least)
     public void generate(ServerWorldAccess worldAccess, StructureAccessor structureAccessor, ChunkGenerator chunkGenerator) {
         BlockPos.Mutable posOffset = new BlockPos.Mutable(0, 0, 0);
         int originY = -1;
@@ -81,8 +81,6 @@ public class LavaLakeGenerator {
                 }
 
                 if (canGenerate) {
-//                    int highestPoolY = 0; // check in square or diagonal 14-15 blocks from pos
-//                    int poolY = getValidY(worldAccess, posOffset.getX(), posOffset.getZ());
                     int poolY = worldAccess.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, posOffset.getX(), posOffset.getZ());
                     posOffset.setY(poolY);
                     if (originY < 0) {

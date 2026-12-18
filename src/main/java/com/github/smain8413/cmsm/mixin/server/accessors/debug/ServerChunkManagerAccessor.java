@@ -10,9 +10,6 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 @Mixin(ServerChunkManager.class)
 public interface ServerChunkManagerAccessor {
-//    @Accessor("threadedAnvilChunkStorage")
-//    @Mutable
-//    void cmsm$setThreadedAnvilChunkStorage(ThreadedAnvilChunkStorage storage);
 
     @Accessor("ticketManager")
     ChunkTicketManager getTicketManager();

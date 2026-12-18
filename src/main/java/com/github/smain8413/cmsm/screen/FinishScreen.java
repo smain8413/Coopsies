@@ -18,8 +18,6 @@ public class FinishScreen extends Screen {
     @Override
     public void render(MatrixStack matrices, int mouseX, int mouseY, float delta) {
         this.renderBackgroundTexture(-5);
-//        renderBackground(matrices);
-//        this.drawTexture(matrices, 0, 0, 0, 0, 1920, 680);
         super.render(matrices, mouseX, mouseY, delta);
     }
 

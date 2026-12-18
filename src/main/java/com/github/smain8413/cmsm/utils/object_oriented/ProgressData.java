@@ -5,35 +5,30 @@ import com.github.smain8413.cmsm.reset.WorldReset;
 import net.minecraft.nbt.*;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.tag.Tag;
 import net.minecraft.util.Util;
 import net.minecraft.util.WorldSavePath;
 import org.apache.commons.lang3.NotImplementedException;
-import org.apache.logging.log4j.core.util.UuidUtil;
 
-import javax.sql.rowset.serial.SerialArray;
 import java.io.DataInputStream;
 import java.io.IOException;
-import java.io.ObjectInputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.*;
-import java.util.stream.Collectors;
 import java.util.zip.GZIPInputStream;
 
 public class ProgressData { //TODO add seed config to progress data
-    public MinecraftServer server;
+    public final MinecraftServer server;
 //    public boolean dragonAlive;
     private ProgressDataHelper.ProgressionLevel progressionLevel;
     public final ProgressDataHelper.ProgressionLevel winCondition = ProgressDataHelper.ProgressionLevel.END_PORTAL;
     public int playersFinished;
     public int playersToFinish;
 //    public int voteFinishEarly;
-    public List<ServerPlayerEntity> votesToFinish = new ArrayList<>();
+    public final List<ServerPlayerEntity> votesToFinish = new ArrayList<>();
     public float finishEarlyPercentage; // 0.00f-1.00f
     // player permissions pertain to voting as well as config
-    protected Map<ServerPlayerEntity, ProgressDataHelper.ResetPermissions> playerPermissionsMap = new HashMap<>();
+    protected final Map<ServerPlayerEntity, ProgressDataHelper.ResetPermissions> playerPermissionsMap = new HashMap<>();
 
     public ProgressDataHelper.ProgressionLevel getProgressionLevel() {
         return progressionLevel;
@@ -42,7 +37,7 @@ public class ProgressData { //TODO add seed config to progress data
     public void setProgressionLevel(ProgressDataHelper.ProgressionLevel progressionLevel) {
         this.progressionLevel = progressionLevel;
 //        server.save(true, true,true);
-        if (progressionLevel.compareTo(winCondition) >= 0 && playersToFinish <= 0) { /// Works in singleplayer but not multiplayer
+        if (progressionLevel.compareTo(winCondition) >= 0 && playersToFinish <= 0) { // Works in singleplayer but not multiplayer
             finish();
         }
     }
@@ -53,8 +48,6 @@ public class ProgressData { //TODO add seed config to progress data
             finish();
 //            return;
         }
-//        player.closeCurrentScreen();
-//        player.openHandledScreen();
     }
 
     public void addVoteToFinish(ServerPlayerEntity player /*add perms*/) {
@@ -101,8 +94,8 @@ public class ProgressData { //TODO add seed config to progress data
             loadDefaults();
             return;
         }
-        GZIPInputStream gzip = null;
-        CompoundTag nbt = null;
+        GZIPInputStream gzip;
+        CompoundTag nbt;
         try {
             gzip = new GZIPInputStream(Files.newInputStream(getProgressDataPath(server)));
             nbt = NbtIo.read(new DataInputStream(gzip));

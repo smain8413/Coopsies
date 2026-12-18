@@ -36,9 +36,11 @@ import java.util.function.Supplier;
 public abstract class ServerWorldMixin extends World implements ServerWorldAccess, ServerWorldExtras {
 
     @Unique
+    final
     List<QueuedAction> tickQueueActions = new ArrayList<>();
 
     @Unique
+    final
     List<LavaLakeGenerator> lavaLakeGenerators = new ArrayList<>();
 
 

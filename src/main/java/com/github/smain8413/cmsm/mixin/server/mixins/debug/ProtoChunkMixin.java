@@ -31,9 +31,11 @@ public abstract class ProtoChunkMixin implements Chunk, ChunkExtras {
             new Vec3i(1, 0, 1), new Vec3i(-1, 0, -1), new Vec3i(-1, 0, 1));
 
     @Unique
+    final
     Map<Runnable, ChunkStatus> statusQueue = new HashMap<>();
 
     @Unique
+    final
     Map<Runnable, ChunkPos> posQueue = new HashMap<>();
 
     @Unique

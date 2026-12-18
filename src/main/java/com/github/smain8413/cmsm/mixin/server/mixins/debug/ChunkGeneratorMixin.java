@@ -19,6 +19,7 @@ import java.util.Map;
 public abstract class ChunkGeneratorMixin implements ChunkGeneratorExtras {
 
     @Unique
+    final
     Map<Runnable, ChunkRegion> runOnGenerate = new HashMap<>();
 
     @Unique

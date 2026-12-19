@@ -1,2 +1,5 @@
 classTweaker v1 named
 
+accessible field net/minecraft/server/network/ServerPlayerEntity seenCredits Z
+accessible field net/minecraft/entity/boss/dragon/EnderDragonFight previouslyKilled Z
+accessible method net/minecraft/entity/boss/dragon/EnderDragonFight createDragon ()Lnet/minecraft/entity/boss/dragon/EnderDragonEntity;

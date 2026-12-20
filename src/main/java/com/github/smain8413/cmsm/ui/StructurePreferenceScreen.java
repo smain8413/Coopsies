@@ -1574,8 +1574,8 @@ public class StructurePreferenceScreen extends Screen {
     public void removed(){
         this.client.keyboard.enableRepeatEvents(false);
     }
-    // I find myself wishing I could edit this to make it work
-    public void end() { // Currently requires seedsearch (directory) in run directory (consider moving it to mods directory, perhaps defining an arg to set this too)
+
+    public void end() { // Currently requires seedsearch (directory) in run directory
         ProcessBuilder pb = new ProcessBuilder("./seedsearch/seedsearch","-s","0","village:64+ruined_portal:64@village"); // use gson
         Process p;
         try {

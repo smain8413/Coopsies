@@ -1,4 +1,4 @@
-package com.github.smain8413.cmsm.mixin.client.ui.mixins;
+package com.github.smain8413.cmsm.mixin.client.mixins.ui;
 
 import com.github.smain8413.cmsm.ui.WorldPreferencesScreen;
 import net.minecraft.client.MinecraftClient;

@@ -13,14 +13,15 @@ import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.LiteralText;
+import net.minecraft.util.Formatting;
 
 import java.util.Collection;
 import java.util.Locale;
 import java.util.Objects;
 
-public class CoopsiesSetPermsCommand {
-    public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
-        LiteralArgumentBuilder<ServerCommandSource> argumentBuilder = CommandManager.literal("coopsies:set_reset_perms").requires(source -> ResetCommand.hasPermissionLevel(source, ResetPermissions.OWNER));
+public class CoopsiesSetPermsCommand extends BaseCoopsiesCommand {
+    public void register(CommandDispatcher<ServerCommandSource> dispatcher) {
+        LiteralArgumentBuilder<ServerCommandSource> argumentBuilder = CommandManager.literal("coopsies:set_reset_perms").requires(source -> hasPermissionLevel(source, ResetPermissions.OWNER));
 
         ResetPermissions[] permissionsList = ResetPermissions.values();
         for (ResetPermissions permission : permissionsList) {
@@ -33,16 +34,16 @@ public class CoopsiesSetPermsCommand {
     }
 
     protected static int setPermissions(CommandContext<ServerCommandSource> context, ResetPermissions permission) {
-        ProgressData data = ((ServerExtras)context.getSource().getMinecraftServer()).minecraftCoopMultiplayerSpeedrunMod$getProgressData();
-        if (!ResetCommand.hasPermissionLevel(context.getSource(), permission)) { // rewrite with compare so it must be below
-            context.getSource().sendError(new LiteralText("Permission level must be below your own"));
+        ProgressData data = ((ServerExtras)context.getSource().getMinecraftServer()).coopsies$getProgressData();
+        if (!ResetCommand.hasPermissionLevel(context.getSource(), permission)) { //TODO rewrite with compare so it must be below
+            context.getSource().sendError(new LiteralText("Permission level must be below your own").formatted(Formatting.RED));
             return -1;
         }
         Collection<GameProfile> target;
         try {
             target = GameProfileArgumentType.getProfileArgument(context, "target");
         } catch (CommandSyntaxException e) {
-            context.getSource().sendError(new LiteralText("Invalid player in command"));
+            context.getSource().sendError(new LiteralText("Invalid player in command").formatted(Formatting.RED));
             return -1;
         }
         for (GameProfile profile : target) {
@@ -50,7 +51,7 @@ public class CoopsiesSetPermsCommand {
             ServerPlayerEntity player = context.getSource().getMinecraftServer().getPlayerManager().getPlayer(profile.getId());
             try {
                 if (data.getPlayerPermissions(player).compareTo(data.getPlayerPermissions(context.getSource().getPlayer())) <= 0 && !Objects.equals(player, context.getSource().getPlayer())) {
-                    context.getSource().sendError(new LiteralText("permissions too low to affect " + player.getName()));
+                    context.getSource().sendError(new LiteralText("permissions too low to affect " + player.getName()).formatted(Formatting.RED));
                     continue;
                 }
             } catch (CommandSyntaxException ignored) {
@@ -58,7 +59,7 @@ public class CoopsiesSetPermsCommand {
             data.setPlayerPermissions(player, permission);
             context.getSource().sendFeedback(
                     new LiteralText("Updated " + profile.getName() + "'s permissions to "
-                            + data.getPlayerPermissions(player).name().toLowerCase()), true);
+                            + data.getPlayerPermissions(player).name().toLowerCase()).formatted(Formatting.GRAY, Formatting.ITALIC), true);
         }
         return 1;
     }

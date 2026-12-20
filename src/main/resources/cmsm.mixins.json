@@ -31,8 +31,9 @@
     "server.mixins.worldgen.VillageMixin"
   ],
   "client": [
-    "client.ui.mixins.CreditsScreenMixin",
-    "client.ui.mixins.WorldScreenMixin",
+    "client.mixins.KeyboardMixin",
+    "client.mixins.ui.CreditsScreenMixin",
+    "client.mixins.ui.WorldScreenMixin",
     "server.mixins.worldgen.IntegratedServerMixin"
   ],
   "injectors": {

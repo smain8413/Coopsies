@@ -1,12 +1,14 @@
 package com.github.smain8413.cmsm.utils.object_oriented;
 
 import com.github.smain8413.cmsm.Cmsm;
+import com.github.smain8413.cmsm.commands.VoteResetCommand;
 import com.github.smain8413.cmsm.reset.WorldReset;
 import net.minecraft.nbt.*;
 import net.minecraft.network.MessageType;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.text.LiteralText;
+import net.minecraft.text.*;
+import net.minecraft.util.Formatting;
 import net.minecraft.util.Util;
 import net.minecraft.util.WorldSavePath;
 import org.apache.commons.lang3.NotImplementedException;
@@ -16,17 +18,19 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.text.Format;
 import java.util.*;
+import java.util.function.UnaryOperator;
 import java.util.zip.GZIPInputStream;
 
 public class ProgressData { //TODO add seed config to progress data
     public final MinecraftServer server;
 //    public boolean dragonAlive;
     private ProgressDataHelper.ProgressionLevel progressionLevel;
-    public final ProgressDataHelper.ProgressionLevel winCondition = ProgressDataHelper.ProgressionLevel.END_PORTAL;
-    public int playersFinished;
+    public final ProgressDataHelper.ProgressionLevel winCondition = ProgressDataHelper.ProgressionLevel.DRAGON;
     public int playersToFinish;
     public float voteFinishEarlyPercentage;
+    public List<ServerPlayerEntity> playerFinishList = new ArrayList<>();
     public final List<ServerPlayerEntity> votesToFinish = new ArrayList<>();
     public float finishEarlyPercentage; // 0.00f-1.00f
     // player permissions pertain to voting as well as config
@@ -38,28 +42,50 @@ public class ProgressData { //TODO add seed config to progress data
 
     public void setProgressionLevel(ProgressDataHelper.ProgressionLevel progressionLevel) {
         this.progressionLevel = progressionLevel;
-//        server.save(true, true,true);
-        if (progressionLevel.compareTo(winCondition) >= 0 && playersToFinish <= 0) { // Works in singleplayer but not multiplayer
-            finish();
-        }
     }
 
     public void addPlayerFinish(ServerPlayerEntity player) {
-        playersFinished++;
-        if (playersFinished >= playersToFinish || (float) playersFinished / server.getCurrentPlayerCount() >= finishEarlyPercentage) {
+//        playersFinished++;
+        if (playerFinishList.contains(player))return;
+        playerFinishList.add(player);
+        MutableText[] messageParts = {
+                player.getName().copy().formatted(Formatting.YELLOW).shallowCopy(),
+                new LiteralText(" finished the run!\n").copy(),
+                new LiteralText("Finishers: ").copy(),
+                new LiteralText((playerFinishList.size()) + "").copy(),
+                new LiteralText( "/").copy(),
+                new LiteralText(((playersToFinish == -1 ? server.getCurrentPlayerCount() : playersToFinish)) + "").copy()};
+
+        server.getPlayerManager().broadcastChatMessage(
+                (messageParts[0].append(messageParts[1].formatted(Formatting.WHITE)))
+                        .append((messageParts[2].append(messageParts[3].append(messageParts[4]).append(messageParts[5])))
+                                .formatted(Formatting.ITALIC).formatted(Formatting.GRAY).formatted(Formatting.UNDERLINE)),
+                MessageType.CHAT, player.getUuid());
+        int playersFinished = playerFinishList.size();
+        if (playersFinished >= (playersToFinish == -1 ? server.getCurrentPlayerCount() : playersToFinish)) {
             finish();
-//            return;
         }
     }
 
     public void addVoteToFinish(ServerPlayerEntity player /*add perms*/) {
-//        voteFinishEarly++;
-//        System.out.println("player voted");
         if (votesToFinish.contains(player))return;
 
         votesToFinish.add(player);
-        server.getPlayerManager().broadcastChatMessage(new LiteralText(player.getName().asString() + " voted to reset early.\nCurrent votes: " + (votesToFinish.size()) + "/" + (
-                (int)(voteFinishEarlyPercentage * server.getCurrentPlayerCount()) + 1)), MessageType.CHAT, player.getUuid());
+        MutableText[] messageParts = {
+                player.getName().copy().formatted(Formatting.YELLOW).shallowCopy(),
+                new LiteralText(" voted to reset early.\n").copy(),
+                new LiteralText("Current votes: ").copy(),
+                new LiteralText((votesToFinish.size()) + "").copy(),
+                new LiteralText( "/").copy(),
+                new LiteralText(((int)(voteFinishEarlyPercentage * server.getCurrentPlayerCount()) + 1) + "").copy()};
+
+        server.getPlayerManager().broadcastChatMessage(
+                (messageParts[0].append(messageParts[1].formatted(Formatting.WHITE)))
+                        .append((messageParts[2].append(messageParts[3].append(messageParts[4]).append(messageParts[5]))).styled(style -> {
+                            style = style.setHoverEvent(HoverEvent.Action.SHOW_TEXT.buildHoverEvent(new LiteralText("Vote")));
+                            return style.withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, '/' + VoteResetCommand.commandString));
+                        }).formatted(Formatting.ITALIC).formatted(Formatting.GRAY).formatted(Formatting.UNDERLINE)),
+                MessageType.CHAT, player.getUuid());
         if ((float)votesToFinish.size() / server.getCurrentPlayerCount() >= voteFinishEarlyPercentage) {  // Perhaps add a player counter
             finish();
         }
@@ -85,7 +111,7 @@ public class ProgressData { //TODO add seed config to progress data
     // reset progress data on run completion
     public void reset() {
         progressionLevel = ProgressDataHelper.ProgressionLevel.SPAWN;
-        playersFinished = 0;
+        playerFinishList.clear();
         votesToFinish.clear();
     }
 
@@ -119,7 +145,7 @@ public class ProgressData { //TODO add seed config to progress data
         CompoundTag tag = new CompoundTag();
         // current world
         tag.put("progression_level", IntTag.of(progressionLevel.ordinal()));
-        tag.put("players_finished", IntTag.of(playersFinished));
+//        tag.put("players_finished", IntTag.of(playersFinished));
         // config
         tag.put("players_to_finish", IntTag.of(playersToFinish));
         tag.put("finish_early_percentage", FloatTag.of(finishEarlyPercentage));
@@ -130,6 +156,12 @@ public class ProgressData { //TODO add seed config to progress data
             votesList.putUuid(player.getName().asString(), player.getUuid());
         }
         tag.put("votes_finish_early", votesList);
+        CompoundTag finishes = new CompoundTag();
+        for (ServerPlayerEntity player : playerFinishList) {
+            if (player == null) break;
+            finishes.putUuid(player.getName().asString(), player.getUuid());
+        }
+        tag.put("finishes", finishes);
         // player permissions
         CompoundTag playerPerms = new CompoundTag();
         for (ServerPlayerEntity player: playerPermissionsMap.keySet()) {
@@ -143,7 +175,7 @@ public class ProgressData { //TODO add seed config to progress data
     protected void setFromSaveDataNBT(CompoundTag nbt) {
         CompoundTag pData = nbt.getCompound("progress_data");
         progressionLevel = ProgressDataHelper.ProgressionLevel.values()[pData.getInt("progression_level")];
-        playersFinished = pData.getInt("players_finished");
+//        playersFinished = pData.getInt("players_finished");
         playersToFinish = pData.getInt("players_to_finish");
         finishEarlyPercentage = pData.getFloat("finish_early_percentage");
         voteFinishEarlyPercentage = pData.getFloat("vote_finish_percentage");
@@ -154,6 +186,14 @@ public class ProgressData { //TODO add seed config to progress data
             player = ProgressDataHelper.getPlayerFromUUID(uuid);
             if (player == null) continue;
             playerPermissionsMap.put(player, ProgressDataHelper.ResetPermissions.values()[playerPerms.getInt(uuid)]);
+        }
+        CompoundTag finishes = pData.getCompound("finishes");
+        for (String name : finishes.getKeys()) {
+            if (server.getPlayerManager() == null) break;
+            String uuid = String.valueOf(finishes.getUuid(name));
+            player = ProgressDataHelper.getPlayerFromUUID(uuid);
+            if (player == null) continue;
+            playerFinishList.add(player);
         }
         CompoundTag finishVotes = pData.getCompound("votes_finish_early");
         for (String name: finishVotes.getKeys()) {

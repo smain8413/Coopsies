@@ -8,6 +8,7 @@ import net.minecraft.block.EndPortalBlock;
 import net.minecraft.entity.Entity;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.GameMode;
 import net.minecraft.world.World;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -26,9 +27,13 @@ public abstract class EndPortalMixin extends BlockWithEntity {
     private void entityCollide(BlockState state, World world, BlockPos pos, Entity entity, CallbackInfo ci) {
         if (!(entity instanceof ServerPlayerEntity)) return;
         assert entity instanceof ServerPlayerEntity;
-        ProgressData progressData = ((ServerExtras) Objects.requireNonNull(world.getServer())).minecraftCoopMultiplayerSpeedrunMod$getProgressData();
-        if (progressData.getProgressionLevel().compareTo(ProgressData.ProgressDataHelper.ProgressionLevel.DRAGON) != 0) return;
+        ProgressData progressData = ((ServerExtras) Objects.requireNonNull(world.getServer())).coopsies$getProgressData();
+        if (progressData.getProgressionLevel().compareTo(ProgressData.ProgressDataHelper.ProgressionLevel.DRAGON) >= 0) return;
         progressData.setProgressionLevel(ProgressData.ProgressDataHelper.ProgressionLevel.END_PORTAL);
-//        ci.cancel();
+//        System.out.println(world.getRegistryKey());
+        if (world.getRegistryKey().equals(World.END)) {
+            ((ServerPlayerEntity) entity).setGameMode(GameMode.SPECTATOR);
+            ((ServerExtras) world.getServer()).coopsies$getProgressData().addPlayerFinish((ServerPlayerEntity) entity);
+        }
     }
 }

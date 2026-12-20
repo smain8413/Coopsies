@@ -36,7 +36,7 @@ public abstract class ServerMixin extends ReentrantThreadExecutor<ServerTask> im
     private static <S extends MinecraftServer> void onStartServer(Function<Thread, S> serverFactory, CallbackInfoReturnable<S> cir) {
         MinecraftServer ts = cir.getReturnValue();
         Cmsm.SERVER = ts;
-        ((ServerExtras)ts).minecraftCoopMultiplayerSpeedrunMod$setProgressData(new ProgressData(ts));
+        ((ServerExtras)ts).coopsies$setProgressData(new ProgressData(ts));
     }
 
     @Inject(method = "shutdown", at = @At("HEAD"))
@@ -61,12 +61,12 @@ public abstract class ServerMixin extends ReentrantThreadExecutor<ServerTask> im
     }
 
     @Unique
-    public ProgressData minecraftCoopMultiplayerSpeedrunMod$getProgressData() {
+    public ProgressData coopsies$getProgressData() {
         return progressData;
     }
 
     @Unique
-    public void minecraftCoopMultiplayerSpeedrunMod$setProgressData(ProgressData data) {
+    public void coopsies$setProgressData(ProgressData data) {
         progressData = data;
     }
 

@@ -1,7 +1,7 @@
-package com.github.smain8413.cmsm.mixin.client.ui.mixins;
+package com.github.smain8413.cmsm.mixin.client.mixins.ui;
 
 
-import com.github.smain8413.cmsm.screen.FinishScreen;
+import com.github.smain8413.cmsm.ui.FinishScreen;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.CreditsScreen;

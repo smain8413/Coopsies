@@ -38,11 +38,6 @@ public class WorldReset {
         boolean doImmediateRespawnPrev = doImmediateRespawn.get();
         doImmediateRespawn.set(true, data.server);
 
-//        ServerWorld endWorld = data.server.getWorld(ServerWorld.END);
-//        assert endWorld != null;
-//        Objects.requireNonNull(endWorld.getEnderDragonFight()).respawnDragon();
-//        endWorld.getEnderDragonFight().createDragon();
-//        return;
         GeneratorOptions generatorOptions = data.server.getSaveProperties().getGeneratorOptions();
         SimpleRegistry<DimensionOptions> dimensionMap = generatorOptions.getDimensionMap(); // Generator in each dim
         SimpleRegistry<DimensionOptions> newDimensionMap = new SimpleRegistry<>(Registry.DIMENSION_OPTIONS, Lifecycle.stable() /*Won't call the world experimental on load?*/);
@@ -52,9 +47,7 @@ public class WorldReset {
             newDimensionMap.add(dimensionMap.getKey(dimensionOptions).get(), newOptions);
         }
         data.server.getSaveProperties().getMainWorldProperties().setInitialized(false); // new spawn I think
-//        data.generatorOptionsAccessor.setSeed(seed);
         data.generatorOptionsAccessor.cmsm$setOptions(newDimensionMap);
-//        data.server.getSaveProperties().dra
         deleteWorldDirectory(data);
 
         // queue re-lock
@@ -66,10 +59,9 @@ public class WorldReset {
 //                    data.server.getPlayerManager().respawnPlayer(data.serverWorld.getPlayers().get(i), false);
 //                }
                 ServerWorld endWorld1 = data.server.getWorld(ServerWorld.END);
-                assert endWorld1 != null;
-//                Objects.requireNonNull(endWorld1.getEnderDragonFight()).respawnDragon();
-                Objects.requireNonNull(endWorld1.getEnderDragonFight()).createDragon();
-//               endWorld.getEnderDragonFight().previouslyKilled = false;
+                if (endWorld1 != null) {
+                    Objects.requireNonNull(endWorld1.getEnderDragonFight()).createDragon();
+                }
 
                 for (ServerPlayerEntity player : data.server.getPlayerManager().getPlayerList()) {
                     player.seenCredits = false;
@@ -81,7 +73,6 @@ public class WorldReset {
     }
 
     protected static void evacuatePlayers(WorldData data) { // doImmediateRespawn
-//        ServerWorld destination = Objects.requireNonNull(data.server.getWorld(data.isWorld(World.OVERWORLD) ? World.END : World.OVERWORLD));
         ServerWorld destination = data.serverWorld;
         for (int i = 0; i < data.serverWorld.getPlayers().size(); i++) {
             ServerPlayerEntity player = data.serverWorld.getPlayers().get(i);
@@ -89,7 +80,6 @@ public class WorldReset {
             if (destination.getRegistryKey().equals(ServerWorld.END)) destinationSpawn = destinationSpawn.add(0, 1000, 0);
             player.teleport(destination, destinationSpawn.getX(), destinationSpawn.getY() + 1, destinationSpawn.getZ(), 0, 0);
         }
-//        new WorldData(destination);
     }
 
     // send players back to overworld through death
@@ -136,7 +126,6 @@ public class WorldReset {
         } while (false);
         if (!dir.isDirectory()) {
             FileUtils.forceDelete(dir);
-//            dir.delete();
             return;
         }
         if (dir.listFiles() == null) return;

@@ -42,7 +42,7 @@ public abstract class ServerPlayerEntityMixin extends PlayerEntity implements Sc
         //                                                                                                                                    🔥🔥
         Objects.requireNonNull(this.getAttributes().getCustomInstance(EntityAttributes.GENERIC_ATTACK_DAMAGE)).addPersistentModifier(new EntityAttributeModifier("hi", 1000d, EntityAttributeModifier.Operation.ADDITION));
         world.setBlockState(new BlockPos(this.getPos()), Blocks.END_PORTAL.getDefaultState());
-        LOGGER.info("resetting world");
+//        LOGGER.info("resetting world");
         //openHandledScreen();
 //        WorldReset.Reset(server);
 

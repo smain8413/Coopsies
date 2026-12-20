@@ -29,11 +29,11 @@ public abstract class PlayerManagerMixin {
         ServerExtras serverE = (ServerExtras) Cmsm.SERVER;
 //        System.out.println(server.isRunning());
 
-        if (!serverE.minecraftCoopMultiplayerSpeedrunMod$getProgressData().getPlayerPermissionsMap().containsKey(player)) {
+        if (!serverE.coopsies$getProgressData().getPlayerPermissionsMap().containsKey(player)) {
             ProgressData.ProgressDataHelper.ResetPermissions playerPerms = ProgressData.ProgressDataHelper.ResetPermissions.PLAYER;
             playerPerms = server.getPlayerManager().getOpList().isOp(player.getGameProfile()) ? ProgressData.ProgressDataHelper.ResetPermissions.ADMIN : playerPerms;
             playerPerms = player.hasPermissionLevel(4) ? ProgressData.ProgressDataHelper.ResetPermissions.OWNER : playerPerms;
-            serverE.minecraftCoopMultiplayerSpeedrunMod$getProgressData().setPlayerPermissions(player, playerPerms);
+            serverE.coopsies$getProgressData().setPlayerPermissions(player, playerPerms);
         }
 //        server.save(true, true, true);
     }

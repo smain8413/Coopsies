@@ -41,7 +41,7 @@ public abstract class ServerPlayNetworkHandlerMixin implements ServerPlayPacketL
         }
         if (buf.readIdentifier().equals(PlayerVoteC2SPacket.identifier)) {
             System.out.println("type: vote");
-            ProgressData progressData = ((ServerExtras) server).minecraftCoopMultiplayerSpeedrunMod$getProgressData();
+            ProgressData progressData = ((ServerExtras) server).coopsies$getProgressData();
             if (buf.readEnumConstant(PlayerVoteC2SPacket.VoteType.class).equals(PlayerVoteC2SPacket.VoteType.FINISH)) {
                 progressData.addVoteToFinish(this.player);
             }

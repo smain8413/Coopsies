@@ -1,5 +1,6 @@
 package com.github.smain8413.cmsm.reset;
 
+import com.github.smain8413.cmsm.utils.interfaces.ServerExtras;
 import com.github.smain8413.cmsm.utils.object_oriented.*;
 import com.mojang.serialization.Lifecycle;
 import net.minecraft.advancement.Advancement;
@@ -9,6 +10,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.util.registry.SimpleRegistry;
+import net.minecraft.world.GameMode;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.dimension.DimensionOptions;
 import net.minecraft.world.gen.GeneratorOptions;
@@ -55,9 +57,6 @@ public class WorldReset {
             killEveryone(data);
             data.serverAccessor.cmsm$createWorlds(data.serverAccessor.cmsm$getWorldGenerationProgressListenerFactory().create(11));
             queueRunAction(new WorldData(data.server.getOverworld()), new QueuedAction(() -> {
-//                for (int i = 0; i < data.server.getPlayerManager().getPlayerList().size(); i++) {
-//                    data.server.getPlayerManager().respawnPlayer(data.serverWorld.getPlayers().get(i), false);
-//                }
                 ServerWorld endWorld1 = data.server.getWorld(ServerWorld.END);
                 if (endWorld1 != null) {
                     Objects.requireNonNull(endWorld1.getEnderDragonFight()).createDragon();
@@ -65,6 +64,9 @@ public class WorldReset {
 
                 for (ServerPlayerEntity player : data.server.getPlayerManager().getPlayerList()) {
                     player.seenCredits = false;
+                    if (!((ServerExtras)data.server).coopsies$getProgressData().getPlayerPermissions(player).equals(ProgressData.ProgressDataHelper.ResetPermissions.SPECTATOR)) {
+                        player.setGameMode(GameMode.SURVIVAL);
+                    }
                 }
                 data.server.getGameRules().get(GameRules.DO_IMMEDIATE_RESPAWN).set(doImmediateRespawnPrev, data.server);
             }, 1));

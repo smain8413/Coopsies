@@ -26,8 +26,8 @@ public class KeyboardMixin { //TODO make this show up in controls settings
     private void keypress(long window, int key, int scancode, int i, int j, CallbackInfo ci) {
         if (window != client.getWindow().getHandle()) return;
 
-        if (InputUtil.isKeyPressed(MinecraftClient.getInstance().getWindow().getHandle(), GLFW.GLFW_KEY_P) || key == GLFW.GLFW_KEY_P) {
-            client.openScreen(new FinishScreen(new LiteralText("keyPress")));
-        }
+//        if (InputUtil.isKeyPressed(MinecraftClient.getInstance().getWindow().getHandle(), GLFW.GLFW_KEY_P) || key == GLFW.GLFW_KEY_P) {
+//            client.openScreen(new FinishScreen(new LiteralText("keyPress")));
+//        }
     }
 }

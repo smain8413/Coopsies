@@ -11,6 +11,7 @@ import net.minecraft.text.*;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Util;
 import net.minecraft.util.WorldSavePath;
+import net.minecraft.world.GameMode;
 import org.apache.commons.lang3.NotImplementedException;
 
 import java.io.DataInputStream;
@@ -27,7 +28,7 @@ public class ProgressData { //TODO add seed config to progress data
     public final MinecraftServer server;
 //    public boolean dragonAlive;
     private ProgressDataHelper.ProgressionLevel progressionLevel;
-    public final ProgressDataHelper.ProgressionLevel winCondition = ProgressDataHelper.ProgressionLevel.DRAGON;
+    public final ProgressDataHelper.ProgressionLevel winCondition = ProgressDataHelper.ProgressionLevel.END_PORTAL;
     public int playersToFinish;
     public float voteFinishEarlyPercentage;
     public List<ServerPlayerEntity> playerFinishList = new ArrayList<>();
@@ -62,12 +63,13 @@ public class ProgressData { //TODO add seed config to progress data
                                 .formatted(Formatting.ITALIC).formatted(Formatting.GRAY).formatted(Formatting.UNDERLINE)),
                 MessageType.CHAT, player.getUuid());
         int playersFinished = playerFinishList.size();
+        player.setGameMode(GameMode.SPECTATOR);
         if (playersFinished >= (playersToFinish == -1 ? server.getCurrentPlayerCount() : playersToFinish)) {
             finish();
         }
     }
 
-    public void addVoteToFinish(ServerPlayerEntity player /*add perms*/) {
+    public void addVoteToFinish(ServerPlayerEntity player) {
         if (votesToFinish.contains(player))return;
 
         votesToFinish.add(player);
@@ -251,6 +253,7 @@ public class ProgressData { //TODO add seed config to progress data
 
     public static class ProgressDataHelper {
         public enum ResetPermissions {
+            SPECTATOR,
             ADVENTURER,
             PLAYER,
             ADMIN,

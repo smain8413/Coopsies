@@ -1,6 +1,7 @@
 package com.github.smain8413.cmsm.mixin.client.mixins;
 
 
+import com.github.smain8413.cmsm.utils.interfaces.GameOptionsMixinExtras;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.options.KeyBinding;
@@ -14,10 +15,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.io.File;
 
 @Mixin(GameOptions.class)
-public abstract class GameOptionsMixin {
+public abstract class GameOptionsMixin implements GameOptionsMixinExtras {
 
     @Mutable
     @Shadow @Final public KeyBinding[] keysAll;
+
+    @Override
+    public KeyBinding getKeyCoopsies() {
+        return keyCoopsies;
+    }
 
     @Unique
     public KeyBinding keyCoopsies;

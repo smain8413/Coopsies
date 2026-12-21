@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.awt.event.WindowEvent;
 
 @Mixin(Keyboard.class)
-public class KeyboardMixin { //TODO make this show up in controls settings
+public class KeyboardMixin {
 
     @Final
     @Shadow

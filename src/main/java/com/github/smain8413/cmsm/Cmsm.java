@@ -7,16 +7,21 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import net.minecraft.client.options.KeyBinding;
 
+import java.io.File;
+import java.nio.file.Path;
 import java.util.Arrays;
 
 public class Cmsm implements ModInitializer {
 
     public static final String MODID = "coopsies";
+    public static final String SEEDSEARCH_PATH = new File("./seedsearch/seedsearch").getPath() + ".exe";
     public static final Logger LOGGER = LogManager.getLogger();
     public static String[] launchArgs;
     public static final boolean debug = Arrays.asList(FabricLoader.getInstance().getLaunchArguments(true)).contains("debug");
     public static MinecraftServer SERVER;
     private static KeyBinding openScreenKey;
+
+
 
     @Override
     public void onInitialize() {

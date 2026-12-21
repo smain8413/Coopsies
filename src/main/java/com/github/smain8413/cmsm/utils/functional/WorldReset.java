@@ -1,4 +1,4 @@
-package com.github.smain8413.cmsm.reset;
+package com.github.smain8413.cmsm.utils.functional;
 
 import com.github.smain8413.cmsm.utils.interfaces.ServerExtras;
 import com.github.smain8413.cmsm.utils.object_oriented.*;
@@ -60,6 +60,8 @@ public class WorldReset {
                 ServerWorld endWorld1 = data.server.getWorld(ServerWorld.END);
                 if (endWorld1 != null) {
                     Objects.requireNonNull(endWorld1.getEnderDragonFight()).createDragon();
+                } else {
+                    data.serverAccessor.cmsm$createWorlds(data.serverAccessor.cmsm$getWorldGenerationProgressListenerFactory().create(11));
                 }
 
                 for (ServerPlayerEntity player : data.server.getPlayerManager().getPlayerList()) {

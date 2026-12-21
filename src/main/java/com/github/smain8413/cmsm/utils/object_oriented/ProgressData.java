@@ -2,7 +2,7 @@ package com.github.smain8413.cmsm.utils.object_oriented;
 
 import com.github.smain8413.cmsm.Cmsm;
 import com.github.smain8413.cmsm.commands.VoteResetCommand;
-import com.github.smain8413.cmsm.reset.WorldReset;
+import com.github.smain8413.cmsm.utils.functional.WorldReset;
 import net.minecraft.nbt.*;
 import net.minecraft.network.MessageType;
 import net.minecraft.server.MinecraftServer;
@@ -19,9 +19,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.text.Format;
 import java.util.*;
-import java.util.function.UnaryOperator;
 import java.util.zip.GZIPInputStream;
 
 public class ProgressData { //TODO add seed config to progress data
@@ -29,7 +27,7 @@ public class ProgressData { //TODO add seed config to progress data
 //    public boolean dragonAlive;
     private ProgressDataHelper.ProgressionLevel progressionLevel;
     public final ProgressDataHelper.ProgressionLevel winCondition = ProgressDataHelper.ProgressionLevel.END_PORTAL;
-    public int playersToFinish;
+    public int playersToFinish; // Consider removing
     public float voteFinishEarlyPercentage;
     public List<ServerPlayerEntity> playerFinishList = new ArrayList<>();
     public final List<ServerPlayerEntity> votesToFinish = new ArrayList<>();
@@ -55,8 +53,7 @@ public class ProgressData { //TODO add seed config to progress data
                 new LiteralText("Finishers: ").copy(),
                 new LiteralText((playerFinishList.size()) + "").copy(),
                 new LiteralText( "/").copy(),
-                new LiteralText(((playersToFinish == -1 ? server.getCurrentPlayerCount() : playersToFinish)) + "").copy()};
-
+                new LiteralText(((playersToFinish == -1 ? getCurrentPLAYERCount() : playersToFinish)) + "").copy()};
         server.getPlayerManager().broadcastChatMessage(
                 (messageParts[0].append(messageParts[1].formatted(Formatting.WHITE)))
                         .append((messageParts[2].append(messageParts[3].append(messageParts[4]).append(messageParts[5])))
@@ -64,22 +61,27 @@ public class ProgressData { //TODO add seed config to progress data
                 MessageType.CHAT, player.getUuid());
         int playersFinished = playerFinishList.size();
         player.setGameMode(GameMode.SPECTATOR);
-        if (playersFinished >= (playersToFinish == -1 ? server.getCurrentPlayerCount() : playersToFinish)) {
+        if (playersFinished >= (playersToFinish == -1 ? getCurrentPLAYERCount() : playersToFinish)) {
             finish();
         }
     }
 
+    public int  getCurrentPLAYERCount() {
+        return (int)server.getPlayerManager().getPlayerList().stream().filter(p -> getPlayerPermissions(p).compareTo(ProgressDataHelper.ResetPermissions.PLAYER) >= 0).count();
+    }
+
     public void addVoteToFinish(ServerPlayerEntity player) {
         if (votesToFinish.contains(player))return;
-
+        voteFinishEarlyPercentage = Math.max(Math.min(voteFinishEarlyPercentage, 1f), 0f);
         votesToFinish.add(player);
+        int currentPlayerCount = getCurrentPLAYERCount();
         MutableText[] messageParts = {
                 player.getName().copy().formatted(Formatting.YELLOW).shallowCopy(),
                 new LiteralText(" voted to reset early.\n").copy(),
                 new LiteralText("Current votes: ").copy(),
                 new LiteralText((votesToFinish.size()) + "").copy(),
                 new LiteralText( "/").copy(),
-                new LiteralText(((int)(voteFinishEarlyPercentage * server.getCurrentPlayerCount()) + 1) + "").copy()};
+                new LiteralText((Math.max((int)(voteFinishEarlyPercentage * currentPlayerCount), 1)) + "").copy()};
 
         server.getPlayerManager().broadcastChatMessage(
                 (messageParts[0].append(messageParts[1].formatted(Formatting.WHITE)))
@@ -88,7 +90,7 @@ public class ProgressData { //TODO add seed config to progress data
                             return style.withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, '/' + VoteResetCommand.commandString));
                         }).formatted(Formatting.ITALIC).formatted(Formatting.GRAY).formatted(Formatting.UNDERLINE)),
                 MessageType.CHAT, player.getUuid());
-        if ((float)votesToFinish.size() / server.getCurrentPlayerCount() >= voteFinishEarlyPercentage) {  // Perhaps add a player counter
+        if ((float)votesToFinish.size() / currentPlayerCount >= voteFinishEarlyPercentage) {  // Perhaps add a player counter
             finish();
         }
     }
@@ -273,7 +275,6 @@ public class ProgressData { //TODO add seed config to progress data
         public static ServerPlayerEntity getPlayerFromUUID(String uuid) {
             return Cmsm.SERVER.getPlayerManager().getPlayer(UUID.fromString(uuid));
         }
-
     }
 }
 

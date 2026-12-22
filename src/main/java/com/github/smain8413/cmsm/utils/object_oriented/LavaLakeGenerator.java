@@ -1,4 +1,4 @@
-package com.github.smain8413.cmsm.worldgen;
+package com.github.smain8413.cmsm.utils.object_oriented;
 
 
 import com.google.common.collect.Lists;

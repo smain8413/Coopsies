@@ -1,7 +1,7 @@
 package com.github.smain8413.cmsm.utils.interfaces;
 
 import com.github.smain8413.cmsm.utils.object_oriented.QueuedAction;
-import com.github.smain8413.cmsm.worldgen.LavaLakeGenerator;
+import com.github.smain8413.cmsm.utils.object_oriented.LavaLakeGenerator;
 
 
 public interface ServerWorldExtras {

@@ -2,7 +2,7 @@ package com.github.smain8413.cmsm.mixin.server.mixins.worldgen;
 
 
 import com.github.smain8413.cmsm.utils.interfaces.ServerWorldExtras;
-import com.github.smain8413.cmsm.worldgen.LavaLakeGenerator;
+import com.github.smain8413.cmsm.utils.object_oriented.LavaLakeGenerator;
 import net.minecraft.structure.*;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;

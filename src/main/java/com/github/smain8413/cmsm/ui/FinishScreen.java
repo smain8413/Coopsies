@@ -12,7 +12,8 @@ import net.minecraft.text.Text;
 
 import java.util.Objects;
 
-public class FinishScreen extends Screen {
+public class
+FinishScreen extends Screen {
 
     public FinishScreen(Text title) {
         super(title);

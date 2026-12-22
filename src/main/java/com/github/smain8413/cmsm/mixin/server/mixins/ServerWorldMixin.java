@@ -3,7 +3,7 @@ package com.github.smain8413.cmsm.mixin.server.mixins;
 import com.github.smain8413.cmsm.Cmsm;
 import com.github.smain8413.cmsm.utils.object_oriented.QueuedAction;
 import com.github.smain8413.cmsm.utils.interfaces.ServerWorldExtras;
-import com.github.smain8413.cmsm.worldgen.LavaLakeGenerator;
+import com.github.smain8413.cmsm.utils.object_oriented.LavaLakeGenerator;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.passive.HorseEntity;
 import net.minecraft.server.MinecraftServer;

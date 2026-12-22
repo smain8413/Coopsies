@@ -1,5 +1,6 @@
 package com.github.smain8413.cmsm.ui;
 
+import com.github.smain8413.cmsm.network.PlayerGetPermsRequestC2SPacket;
 import com.github.smain8413.cmsm.network.PlayerVoteC2SPacket;
 import com.github.smain8413.cmsm.utils.interfaces.ServerExtras;
 import com.github.smain8413.cmsm.utils.object_oriented.ProgressData;
@@ -9,11 +10,23 @@ import net.minecraft.client.item.TooltipContext;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
+import net.minecraft.text.TextColor;
+import net.minecraft.util.Formatting;
+import org.w3c.dom.css.RGBColor;
 
+import java.util.Comparator;
 import java.util.Objects;
+import java.util.concurrent.CompletableFuture;
 
 public class
 FinishScreen extends Screen {
+    private static final int commonX = 15;
+    private static final int initialY = 15;
+    private static final int commonH = 20;
+    private static final int commonSpacing = 5 + commonH;
+    private static final int commonW = 125;
+    private boolean loadingPerms = true;
+
 
     public FinishScreen(Text title) {
         super(title);
@@ -29,17 +42,16 @@ FinishScreen extends Screen {
     @Override
     public void render(MatrixStack matrices, int mouseX, int mouseY, float delta) {
         this.renderBackground(matrices,0);
+        drawCenteredString(matrices, textRenderer, "ADMIN Panel", commonX + commonW/2, initialY + (int)(commonSpacing * 2.25), Objects.requireNonNull(TextColor.fromFormatting(Formatting.WHITE)).getRgb());
+        if (loadingPerms) {
+            drawStringWithShadow(matrices, textRenderer, "Loading...", commonX + 5, commonH+commonSpacing*3, Objects.requireNonNull(TextColor.parse("#4BB3D2")).getRgb());
+        }
         super.render(matrices, mouseX, mouseY, delta);
     }
 
     @Override
     protected void init() {
         super.init();
-        int commonX = 15;
-        int initialY = 15;
-        int commonH = 20;
-        int commonSpacing = 5 + commonH;
-        int commonW = 125;
 
         setTooltipText("Change seed filter settings for next run");
         addButtonWithTooltipPf2(commonX, initialY, commonW, commonH, "Open Server Filters", (buttonWidget) -> {
@@ -50,7 +62,24 @@ FinishScreen extends Screen {
         setTooltipText("Cast your vote to reset the world early");
         addButtonWithTooltipPf2(commonX, initialY + commonSpacing, commonW, commonH, "Vote to Finish Early", this::doSomething);
 
+        assert client != null;
+        Objects.requireNonNull(client.getNetworkHandler()).sendPacket(PlayerGetPermsRequestC2SPacket.getPacket());
+        //Loading screen?
     }
+
+    public void showHidden(ProgressData.ProgressDataHelper.ResetPermissions permissions) {
+        loadingPerms = false;
+        if (Objects.requireNonNull(permissions).compareTo(ProgressData.ProgressDataHelper.ResetPermissions.ADMIN) >= 0) {
+
+            setTooltipText("cycle player left");
+            addButtonWithTooltipPf2(commonX, initialY + commonSpacing * 3, 18, commonH, "<", button -> {});
+            setTooltipText("cycle player right");
+            addButtonWithTooltipPf2(commonX+commonW-18, initialY + commonSpacing * 3, 18, commonH, ">", button -> {});
+            setTooltipText("player to affect");
+            addButtonWithTooltipPf2(commonX+20, initialY + commonSpacing * 3, commonW - 40, commonH, "[Placeholder]", (buttonWidget) -> {});
+        }
+    }
+
 
     private void doSomething(ButtonWidget buttonWidget) {
         assert client != null;

@@ -16,6 +16,7 @@ import net.minecraft.util.Formatting;
 import org.apache.commons.lang3.ArrayUtils;
 
 import java.io.*;
+import java.util.Arrays;
 import java.util.UUID;
 
 @SuppressWarnings("SameReturnValue")
@@ -27,29 +28,25 @@ public class ResetCommand extends BaseCoopsiesCommand {
                         CommandManager.literal("coopsies:reset_world").requires(source->hasPermissionLevel(source, ProgressData.ProgressDataHelper.ResetPermissions.ADMIN))
                                 .then(CommandManager.argument("filter_args", StringArgumentType.string()) //TODO make this more proper (it should work as a filter override of sorts [with more options])
                                         .executes(commandContext-> {
-                                            String[] args = new String[]{Cmsm.SEEDSEARCH_PATH};
-                                            args = ArrayUtils.addAll(args, StringArgumentType.getString(commandContext, "filter_args").split(" "));
-                                            ProcessBuilder processBuilder = new ProcessBuilder(args);
-
+                                            String[] args = StringArgumentType.getString(commandContext, "filter_args").split(" ");
+                                            if (!Arrays.asList(args).contains("-s")) {
+                                                args = ArrayUtils.addAll(new String[]{"-s", String.valueOf(commandContext.getSource().getMinecraftServer().getOverworld().getSeed())}, args);
+                                            }
+                                            System.out.println(Arrays.toString(args));
+                                            System.out.println(Arrays.binarySearch(args, "-s"));
+                                            System.out.println(args[1]);
+                                            if (!Arrays.asList(args).contains("-e")) {
+                                                args = ArrayUtils.addAll(new String[] { "-e", String.valueOf(Long.parseLong(args[(Arrays.binarySearch(args, "-s") + 1) < 0 ? 1 : Arrays.binarySearch(args, "-s") + 1 ]) + 100000L)}, args);
+                                            }
                                             try {
-                                                Process p = processBuilder.start();
-                                                BufferedReader reader =
-                                                        new BufferedReader(new InputStreamReader(p.getInputStream()));
-                                                StringBuilder builder = new StringBuilder();
-                                                String line = null;
-                                                while ( (line = reader.readLine()) != null) {
-                                                    builder.append(line);
-                                                    if (builder.length() > 50000) {
-                                                        break;
-                                                    }
-                                                }
-                                                String result = builder.toString();
+                                                String result = SeedSearchHelper.getSeedLinesFromArgs(args);
                                                 long seedResult = SeedSearchHelper.randomSeedFromMultiple(result);
                                                 commandContext.getSource().sendFeedback(new LiteralText("Next seed: " + seedResult), false);
                                             } catch (IOException e) {
                                                 commandContext.getSource().sendError(new LiteralText(e.getMessage()));
                                                 return -1;
                                             }
+                                            //TODO add finish with a seed parameter for resets with new seed
                                             return 1;
                                         }))
                                 .executes(commandContext -> resetAll(commandContext.getSource())));

@@ -27,12 +27,11 @@ import java.util.Random;
 import static com.github.smain8413.cmsm.Cmsm.LOGGER;
 
 public class WorldReset {
-    public static void Reset(MinecraftServer server) {
-        deleteWorld(server.getWorld(ServerWorld.OVERWORLD));
+    public static void Reset(MinecraftServer server, long seed) {
+        deleteWorld(server.getWorld(ServerWorld.OVERWORLD), seed);
     }
 
-    protected static void deleteWorld(ServerWorld world) {
-        long seed = new Random().nextLong();
+    protected static void deleteWorld(ServerWorld world, long seed) {
         WorldData data = new WorldData(world);
         evacuatePlayers(new WorldData(data.server.getOverworld()));
 

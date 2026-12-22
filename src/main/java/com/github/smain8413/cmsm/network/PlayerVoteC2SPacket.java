@@ -2,18 +2,17 @@ package com.github.smain8413.cmsm.network;
 
 import com.github.smain8413.cmsm.Cmsm;
 import io.netty.buffer.Unpooled;
-import net.minecraft.network.Packet;
 import net.minecraft.network.PacketByteBuf;
-import net.minecraft.network.listener.ServerPlayPacketListener;
 import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
 import net.minecraft.util.Identifier;
+import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 
-public class PlayerVoteC2SPacket extends CustomPayloadC2SPacket implements Packet<ServerPlayPacketListener> {
+public class PlayerVoteC2SPacket extends CustomPayloadC2SPacket {
     public static final Identifier identifier = new Identifier(Cmsm.MODID, "player_vote_packet");
 
-    public static CustomPayloadC2SPacket getPacket(VoteType voteType) {
+    public static @NotNull CustomPayloadC2SPacket getPacket(VoteType voteType) {
         PacketByteBuf buf = new PacketByteBuf(Unpooled.buffer());
         buf.writeIdentifier(identifier);
         buf.writeEnumConstant(voteType);
@@ -27,7 +26,7 @@ public class PlayerVoteC2SPacket extends CustomPayloadC2SPacket implements Packe
     }
 
     public enum VoteType {
-        RESET,
+        RESET, // irrelevant really
         FINISH,
         IGNORE
     }

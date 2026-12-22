@@ -1,15 +1,19 @@
 package com.github.smain8413.cmsm.mixin.server.mixins;
 
+import com.github.smain8413.cmsm.network.PlayerGetPermsRequestC2SPacket;
+import com.github.smain8413.cmsm.network.PlayerGetPermsS2CPacket;
 import com.github.smain8413.cmsm.network.PlayerVoteC2SPacket;
 import com.github.smain8413.cmsm.utils.interfaces.ServerExtras;
 import com.github.smain8413.cmsm.utils.object_oriented.ProgressData;
 import io.netty.buffer.Unpooled;
+import net.minecraft.network.Packet;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.listener.ServerPlayPacketListener;
 import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayNetworkHandler;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.util.Identifier;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
@@ -26,9 +30,11 @@ public abstract class ServerPlayNetworkHandlerMixin implements ServerPlayPacketL
     @Shadow
     public ServerPlayerEntity player;
 
+    @Shadow public abstract void sendPacket(Packet<?> packet);
+
     /**
      * @author simi
-     * @reason adding custom payloads
+     * @reason implementing custom payloads (really should just inject)
      */
     @Overwrite
     public void onCustomPayload(CustomPayloadC2SPacket packet) {
@@ -39,12 +45,16 @@ public abstract class ServerPlayNetworkHandlerMixin implements ServerPlayPacketL
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
-        if (buf.readIdentifier().equals(PlayerVoteC2SPacket.identifier)) {
+        Identifier identifier = buf.readIdentifier();
+        ProgressData progressData = ((ServerExtras) server).coopsies$getProgressData();
+        if (identifier.equals(PlayerVoteC2SPacket.identifier)) {
             System.out.println("type: vote");
-            ProgressData progressData = ((ServerExtras) server).coopsies$getProgressData();
             if (buf.readEnumConstant(PlayerVoteC2SPacket.VoteType.class).equals(PlayerVoteC2SPacket.VoteType.FINISH)) {
                 progressData.addVoteToFinish(this.player);
             }
+        } else if (identifier.equals(PlayerGetPermsRequestC2SPacket.identifier)) {
+            System.out.println("type: perms request");
+            sendPacket(PlayerGetPermsS2CPacket.getPlayerPermsS2CPacket(progressData.getPlayerPermissions(player)));
         }
     }
 }

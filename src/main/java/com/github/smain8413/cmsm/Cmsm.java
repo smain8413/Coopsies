@@ -14,12 +14,11 @@ import java.util.Arrays;
 public class Cmsm implements ModInitializer {
 
     public static final String MODID = "coopsies";
-    public static final String SEEDSEARCH_PATH = new File("./seedsearch/seedsearch").getPath() + ".exe";
+    public static final String SEEDSEARCH_PATH = new File("./seedsearch/seedsearch").getPath();
     public static final Logger LOGGER = LogManager.getLogger();
     public static String[] launchArgs;
     public static final boolean debug = Arrays.asList(FabricLoader.getInstance().getLaunchArguments(true)).contains("debug");
     public static MinecraftServer SERVER;
-    private static KeyBinding openScreenKey;
 
 
 
@@ -27,9 +26,6 @@ public class Cmsm implements ModInitializer {
     public void onInitialize() {
         launchArgs = FabricLoader.getInstance().getLaunchArguments(true);
         System.out.println(Arrays.toString(launchArgs));
-//        new CustomPayloadC2SPacket()
-
-
 
     }
 }

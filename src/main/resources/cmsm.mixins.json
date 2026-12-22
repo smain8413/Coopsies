@@ -33,6 +33,7 @@
     "server.mixins.worldgen.VillageMixin"
   ],
   "client": [
+    "client.mixins.ClientPlayNetworkHandlerMixin",
     "client.mixins.GameOptionsMixin",
     "client.mixins.KeyboardMixin",
     "client.mixins.MinecraftClientMixin",

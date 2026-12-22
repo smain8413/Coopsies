@@ -37,10 +37,8 @@ public abstract class LivingEntityMixin extends Entity {
                 || this.dead
                 || this.removed) return;
         ProgressData progressData = ((ServerExtras) Objects.requireNonNull(getServer())).coopsies$getProgressData();
-        if(progressData.getProgressionLevel().compareTo(ProgressData.ProgressDataHelper.ProgressionLevel.DRAGON) < 0) {
             progressData.setProgressionLevel(ProgressData.ProgressDataHelper.ProgressionLevel.DRAGON);
             System.out.println(progressData.getProgressionLevel());
-        }
 
     }
 

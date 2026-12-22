@@ -2,6 +2,7 @@ package com.github.smain8413.cmsm.utils.object_oriented;
 
 import com.github.smain8413.cmsm.Cmsm;
 import com.github.smain8413.cmsm.commands.VoteResetCommand;
+import com.github.smain8413.cmsm.utils.functional.SeedSearchHelper;
 import com.github.smain8413.cmsm.utils.functional.WorldReset;
 import net.minecraft.nbt.*;
 import net.minecraft.network.MessageType;
@@ -24,9 +25,8 @@ import java.util.zip.GZIPInputStream;
 
 public class ProgressData { //TODO add seed config to progress data
     public final MinecraftServer server;
-//    public boolean dragonAlive;
-    private ProgressDataHelper.ProgressionLevel progressionLevel;
-    public final ProgressDataHelper.ProgressionLevel winCondition = ProgressDataHelper.ProgressionLevel.END_PORTAL;
+    private ProgressDataHelper.ProgressionLevel progressionLevel; // maybe still usable in the future
+    public ProgressDataHelper.ProgressionLevel winCondition = ProgressDataHelper.ProgressionLevel.END_PORTAL;
     public int playersToFinish; // Consider removing
     public float voteFinishEarlyPercentage;
     public List<ServerPlayerEntity> playerFinishList = new ArrayList<>();
@@ -40,12 +40,15 @@ public class ProgressData { //TODO add seed config to progress data
     }
 
     public void setProgressionLevel(ProgressDataHelper.ProgressionLevel progressionLevel) {
-        this.progressionLevel = progressionLevel;
+        if(getProgressionLevel().compareTo(progressionLevel) < 0) {
+            this.progressionLevel = progressionLevel;
+        }
     }
 
-    public void addPlayerFinish(ServerPlayerEntity player) {
-//        playersFinished++;
-        if (playerFinishList.contains(player))return;
+    public void addPlayerFinish(ServerPlayerEntity player, ProgressDataHelper.ProgressionLevel sourceProgression) {
+        if (playerFinishList.contains(player)
+//                || progressionLevel.compareTo(winCondition) <= 0
+                || sourceProgression.compareTo(winCondition) <= 0)return;
         playerFinishList.add(player);
         MutableText[] messageParts = {
                 player.getName().copy().formatted(Formatting.YELLOW).shallowCopy(),
@@ -119,9 +122,14 @@ public class ProgressData { //TODO add seed config to progress data
         votesToFinish.clear();
     }
 
-    public void finish() {
+    public void finish() { // TODO place filter generator seed (call) here
+//        SeedSearchHelper.getSeedLinesFromArgs()
+        finish(new Random().nextLong());
+    }
+
+    public void finish(long seed) {
         reset();
-        WorldReset.Reset(server);
+        WorldReset.Reset(server, seed);
     }
 
     public ProgressData(MinecraftServer server) {
@@ -149,7 +157,6 @@ public class ProgressData { //TODO add seed config to progress data
         CompoundTag tag = new CompoundTag();
         // current world
         tag.put("progression_level", IntTag.of(progressionLevel.ordinal()));
-//        tag.put("players_finished", IntTag.of(playersFinished));
         // config
         tag.put("players_to_finish", IntTag.of(playersToFinish));
         tag.put("finish_early_percentage", FloatTag.of(finishEarlyPercentage));
@@ -179,7 +186,6 @@ public class ProgressData { //TODO add seed config to progress data
     protected void setFromSaveDataNBT(CompoundTag nbt) {
         CompoundTag pData = nbt.getCompound("progress_data");
         progressionLevel = ProgressDataHelper.ProgressionLevel.values()[pData.getInt("progression_level")];
-//        playersFinished = pData.getInt("players_finished");
         playersToFinish = pData.getInt("players_to_finish");
         finishEarlyPercentage = pData.getFloat("finish_early_percentage");
         voteFinishEarlyPercentage = pData.getFloat("vote_finish_percentage");
@@ -211,6 +217,7 @@ public class ProgressData { //TODO add seed config to progress data
         playersToFinish = -1;
         finishEarlyPercentage = 1.00f; // 0 - 1
         voteFinishEarlyPercentage = .7f;
+        winCondition = ProgressDataHelper.ProgressionLevel.END_PORTAL;
     }
 
     public static Path getProgressDataPath(MinecraftServer server) {
@@ -263,13 +270,13 @@ public class ProgressData { //TODO add seed config to progress data
         }
         public enum ProgressionLevel { // Event has happened
             SPAWN,
-            NETHER,
-            BASTION,
-            FORTRESS,
-            END,
+            NETHER, // not impl
+            BASTION, // not impl
+            FORTRESS, // not impl
+            END, // not impl
             DRAGON,
             END_PORTAL,
-            WITHER,
+            WITHER, // not impl
         }
 
         public static ServerPlayerEntity getPlayerFromUUID(String uuid) {

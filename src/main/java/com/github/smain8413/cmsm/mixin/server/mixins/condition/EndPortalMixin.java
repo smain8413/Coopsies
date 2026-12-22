@@ -32,7 +32,8 @@ public abstract class EndPortalMixin extends BlockWithEntity {
 //        System.out.println(world.getRegistryKey());
         if (world.getRegistryKey().equals(World.END)) {
             progressData.setProgressionLevel(ProgressData.ProgressDataHelper.ProgressionLevel.END_PORTAL);
-            ((ServerExtras) world.getServer()).coopsies$getProgressData().addPlayerFinish((ServerPlayerEntity) entity);
+            ((ServerExtras) world.getServer()).coopsies$getProgressData().addPlayerFinish((ServerPlayerEntity) entity,
+                    ProgressData.ProgressDataHelper.ProgressionLevel.END_PORTAL);
         }
     }
 }

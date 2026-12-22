@@ -24,8 +24,7 @@ public class SeedSearchHelper {
 
     public static long parseSeed(String line) {
         String[] lineArray = line.split(" ");
-        long seed = Long.parseLong(lineArray[1]);
-        return seed;
+        return Long.parseLong(lineArray[1]);
     }
 
     public static String getSeedLinesFromArgs(String[] args) throws IOException {
@@ -39,13 +38,19 @@ public class SeedSearchHelper {
         while ( (line = reader.readLine()) != null) {
             builder.append(line);
             if (builder.length() > MAX_SEEDSEARCH_CHARS) {
+                p.destroy();
                 break;
             }
-            System.out.println(line);
         }
-        System.out.println(new String(p.getErrorStream().readAllBytes()));
-
         return builder.toString();
+    }
+
+    public static long getSeedFromArgs(String[] args) {
+        try {
+            return randomSeedFromMultiple(getSeedLinesFromArgs(args));
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
 }

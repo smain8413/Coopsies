@@ -2,21 +2,25 @@ package com.github.smain8413.cmsm.ui;
 
 import com.github.smain8413.cmsm.network.PlayerGetPermsRequestC2SPacket;
 import com.github.smain8413.cmsm.network.PlayerVoteC2SPacket;
-import com.github.smain8413.cmsm.utils.interfaces.ServerExtras;
 import com.github.smain8413.cmsm.utils.object_oriented.ProgressData;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.widget.ButtonListWidget;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.item.TooltipContext;
+import net.minecraft.client.network.PlayerListEntry;
+import net.minecraft.client.options.CyclingOption;
+import net.minecraft.client.options.Option;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.server.PlayerManager;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextColor;
 import net.minecraft.util.Formatting;
-import org.w3c.dom.css.RGBColor;
 
-import java.util.Comparator;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
-import java.util.concurrent.CompletableFuture;
+import java.util.UUID;
 
 public class
 FinishScreen extends Screen {
@@ -45,6 +49,7 @@ FinishScreen extends Screen {
         drawCenteredString(matrices, textRenderer, "ADMIN Panel", commonX + commonW/2, initialY + (int)(commonSpacing * 2.25), Objects.requireNonNull(TextColor.fromFormatting(Formatting.WHITE)).getRgb());
         if (loadingPerms) {
             drawStringWithShadow(matrices, textRenderer, "Loading...", commonX + 5, commonH+commonSpacing*3, Objects.requireNonNull(TextColor.parse("#4BB3D2")).getRgb());
+        } else {
         }
         super.render(matrices, mouseX, mouseY, delta);
     }
@@ -64,19 +69,26 @@ FinishScreen extends Screen {
 
         assert client != null;
         Objects.requireNonNull(client.getNetworkHandler()).sendPacket(PlayerGetPermsRequestC2SPacket.getPacket());
-        //Loading screen?
     }
 
     public void showHidden(ProgressData.ProgressDataHelper.ResetPermissions permissions) {
         loadingPerms = false;
         if (Objects.requireNonNull(permissions).compareTo(ProgressData.ProgressDataHelper.ResetPermissions.ADMIN) >= 0) {
 
-            setTooltipText("cycle player left");
-            addButtonWithTooltipPf2(commonX, initialY + commonSpacing * 3, 18, commonH, "<", button -> {});
-            setTooltipText("cycle player right");
-            addButtonWithTooltipPf2(commonX+commonW-18, initialY + commonSpacing * 3, 18, commonH, ">", button -> {});
-            setTooltipText("player to affect");
-            addButtonWithTooltipPf2(commonX+20, initialY + commonSpacing * 3, commonW - 40, commonH, "[Placeholder]", (buttonWidget) -> {});
+//            setTooltipText("cycle player left");
+//            addButtonWithTooltipPf2(commonX, initialY + commonSpacing * 3, 18, commonH, "<", button -> {});
+//            setTooltipText("cycle player right");
+//            addButtonWithTooltipPf2(commonX+commonW-18, initialY + commonSpacing * 3, 18, commonH, ">", button -> {});
+//            setTooltipText("player to affect");
+//            addButtonWithTooltipPf2(commonX+20, initialY + commonSpacing * 3, commonW - 40, commonH, "[Placeholder]", (buttonWidget) -> {});
+            //MinecraftClient client, int width, int height, int top, int bottom, int itemHeight
+            CycleButton<UUID> players = new CycleButton<UUID>(commonX, initialY+commonSpacing*3, commonW, commonH, new LiteralText("placeholder"));
+            addButton(players);
+            assert client != null; //TODO fix server call here
+            for (ServerPlayerEntity entry : Objects.requireNonNull(client.getServer()).getPlayerManager().getPlayerList()) {
+                if(entry == null) continue;
+                players.addOption(entry.getDisplayName(), entry.getUuid());
+            }
         }
     }
 

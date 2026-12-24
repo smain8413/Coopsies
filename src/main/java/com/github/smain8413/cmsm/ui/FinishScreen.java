@@ -2,23 +2,18 @@ package com.github.smain8413.cmsm.ui;
 
 import com.github.smain8413.cmsm.network.PlayerGetPermsRequestC2SPacket;
 import com.github.smain8413.cmsm.network.PlayerVoteC2SPacket;
+import com.github.smain8413.cmsm.utils.object_oriented.CycleButton;
 import com.github.smain8413.cmsm.utils.object_oriented.ProgressData;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonListWidget;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.network.PlayerListEntry;
-import net.minecraft.client.options.CyclingOption;
-import net.minecraft.client.options.Option;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.server.PlayerManager;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextColor;
 import net.minecraft.util.Formatting;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 

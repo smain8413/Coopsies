@@ -1,6 +1,5 @@
-package com.github.smain8413.cmsm.ui;
+package com.github.smain8413.cmsm.utils.object_oriented;
 
-import com.github.smain8413.cmsm.utils.object_oriented.IndexableLinkedHashMap;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
 
@@ -16,7 +15,7 @@ public class CycleButton<T> extends ButtonWidget {
 
     public CycleButton(int x, int y, int width, int height, Text message) {
         super(x, y, width, height, message, (buttonWidget) -> {
-            if (buttonWidget instanceof CycleButton)((CycleButton<T>) buttonWidget).cycle(true);
+            if (buttonWidget instanceof CycleButton<?>)((CycleButton<?>) buttonWidget).cycle(true);
         });
     }
 

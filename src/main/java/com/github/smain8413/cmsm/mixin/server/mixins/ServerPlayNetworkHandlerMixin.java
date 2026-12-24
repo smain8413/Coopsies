@@ -1,10 +1,9 @@
 package com.github.smain8413.cmsm.mixin.server.mixins;
 
-import com.github.smain8413.cmsm.network.PlayerGetPermsRequestC2SPacket;
-import com.github.smain8413.cmsm.network.PlayerGetPermsS2CPacket;
-import com.github.smain8413.cmsm.network.PlayerVoteC2SPacket;
+import com.github.smain8413.cmsm.network.*;
 import com.github.smain8413.cmsm.utils.interfaces.ServerExtras;
 import com.github.smain8413.cmsm.utils.object_oriented.ProgressData;
+import com.github.smain8413.cmsm.utils.object_oriented.SerializableServerData;
 import io.netty.buffer.Unpooled;
 import net.minecraft.network.Packet;
 import net.minecraft.network.PacketByteBuf;
@@ -38,7 +37,7 @@ public abstract class ServerPlayNetworkHandlerMixin implements ServerPlayPacketL
      */
     @Overwrite
     public void onCustomPayload(CustomPayloadC2SPacket packet) {
-        System.out.println("recieved custom payload");
+        System.out.println("received custom payload");
         PacketByteBuf buf = new PacketByteBuf(Unpooled.buffer());
         try {
             packet.write(buf);
@@ -55,6 +54,9 @@ public abstract class ServerPlayNetworkHandlerMixin implements ServerPlayPacketL
         } else if (identifier.equals(PlayerGetPermsRequestC2SPacket.identifier)) {
             System.out.println("type: perms request");
             sendPacket(PlayerGetPermsS2CPacket.getPlayerPermsS2CPacket(progressData.getPlayerPermissions(player)));
+        } else if (identifier.equals(ServerDataRequestC2SPacket.identifier)) {
+            System.out.println("type: server data request");
+//            sendPacket(ServerDataS2CPacket.getServerDataS2CPacket(new SerializableServerData(server, )));
         }
     }
 }

@@ -12,11 +12,20 @@ public class SerializableServerData implements Serializable {
     private final PlayerManager playerManager;
     private final ProgressData progressData;
     private final ReturnRequestAction returnAction;
+    boolean request;
     // Update this in due time
     public SerializableServerData(@NotNull MinecraftServer server, @Nullable ReturnRequestAction returnAction) {
         this.playerManager = server.getPlayerManager();
         this.progressData = ((ServerExtras) server).coopsies$getProgressData();
         this.returnAction = returnAction;
+        request = false;
+    }
+
+    public SerializableServerData(@NotNull ReturnRequestAction returnAction) {
+        playerManager = null;
+        progressData = null;
+        this.returnAction = returnAction;
+        request = true;
     }
 
     public static byte @NotNull [] serialize(SerializableServerData data) {
